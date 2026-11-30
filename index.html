@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Microeconomics Teaching Tools</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eef2f7; --card:#ffffff; --ink:#152238; --text:#3c4a60; --muted:#637089; --line:#e2e8f0; --grid:#eef1f6; --axis:#b3bdcc;
+  --navy:#14304f; --dd:#2a78d6; --ss:#d9661a; --guide:#76839a;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);color:#fff}
+.bar{max-width:1400px;margin:0 auto;padding:clamp(14px,2.6vh,30px) 24px}
+h1{font-size:clamp(25px,2.4vw,36px);line-height:1.2;font-weight:680;margin:0}
+.by{margin:3px 0 0;font-size:15.5px;color:#c7d8ec}
+main{flex:1;width:100%;max-width:1400px;margin:0 auto;padding:clamp(12px,2.4vh,28px) 24px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);align-content:center}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(21,34,56,.07);padding:clamp(14px,2.2vh,24px) clamp(18px,2vw,30px);display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.tool:hover{box-shadow:0 12px 30px rgba(21,34,56,.13);transform:translateY(-2px)}
+.fig{display:block;text-decoration:none;color:inherit;border-radius:10px}
+.fig svg{display:block;width:100%;height:clamp(220px,calc(100vh - 352px),460px)}
+.fig svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin:4px 0 clamp(6px,1.2vh,14px);font-size:13px;color:var(--text)}
+.keys span{display:inline-flex;align-items:center;gap:8px}
+.keys i{width:20px;height:3px;border-radius:2px;background:var(--c)}
+h2{font-size:20px;line-height:1.3;font-weight:670;margin:0 0 4px}
+h2 a{color:inherit;text-decoration:none}
+.tool p{margin:0 0 clamp(8px,1.5vh,16px);color:var(--text);flex:1}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;font-size:14px;line-height:1.3;font-weight:620;text-decoration:none;white-space:nowrap;transition:background .15s}
+.open{background:var(--navy);color:#fff}
+.open:hover{background:#24598f}
+.xls{background:#eaf2fc;color:var(--navy)}
+.xls:hover{background:#d5e6fa}
+.lang{margin-left:auto;font-size:13px;color:var(--muted)}
+a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);padding:14px;align-content:start}
+  .bar{padding:16px 18px}
+  .fig svg{height:auto;aspect-ratio:520/350}
+  .lang{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Microeconomics Teaching Tools</h1>
+  <p class="by">by Arief Anshory Yusuf</p>
+</div></header>
+
+<main>
+  <article class="tool">
+    <a class="fig" href="https://anshory1972.github.io/keseimbangan-parsial/" tabindex="-1" aria-hidden="true"><svg id="pe" viewBox="0 0 520 350"></svg></a>
+    <div class="keys"><span style="--c:var(--dd)"><i></i>market demand (thin: other incomes)</span><span style="--c:var(--ss)"><i></i>market supply (thin: other wages)</span></div>
+    <h2><a href="https://anshory1972.github.io/keseimbangan-parsial/">Short-Run Partial Equilibrium</a></h2>
+    <p>The market for one good. Nine sliders change consumers and producers. Five linked graphs show consumer choice, demand, market equilibrium, costs and profit.</p>
+    <div class="row">
+      <a class="btn open" href="https://anshory1972.github.io/keseimbangan-parsial/">Open simulation</a>
+      <a class="btn xls" href="https://anshory1972.github.io/keseimbangan-parsial/partial-equilibrium-1.01.xlsx">Download Excel file</a>
+      <span class="lang">In Indonesian</span>
+    </div>
+  </article>
+
+  <article class="tool">
+    <a class="fig" href="https://anshory1972.github.io/general-equilibrium/" tabindex="-1" aria-hidden="true"><svg id="ge" viewBox="0 0 520 350"></svg></a>
+    <div class="keys"><span style="--c:var(--muted)"><i></i>contract curve</span><span style="--c:var(--dd)"><i></i>isoquants, good 1</span><span style="--c:var(--ss)"><i></i>isoquants, good 2</span></div>
+    <h2><a href="https://anshory1972.github.io/general-equilibrium/">General Equilibrium in a Closed Economy</a></h2>
+    <p>Two goods and two factors. Seven sliders change endowment, technology and preference. An Edgeworth box and a production possibility frontier show the equilibrium.</p>
+    <div class="row">
+      <a class="btn open" href="https://anshory1972.github.io/general-equilibrium/">Open simulation</a>
+      <a class="btn xls" href="https://anshory1972.github.io/general-equilibrium/excelcgeppf.xlsx">Download Excel file</a>
+      <span class="lang">In English</span>
+    </div>
+  </article>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NS = "http://www.w3.org/2000/svg";
+var P = {x0:62, x1:470, y1:26, y0:296};
+function el(svg, tag, a, text){
+  var e = document.createElementNS(NS, tag);
+  for (var k in a) e.setAttribute(k, a[k]);
+  if (text != null) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+// parts: [text, subscript, text]
+function sub(svg, x, y, parts, a){
+  var t = el(svg, "text", Object.assign({x:x, y:y, "text-anchor":"middle", "font-size":14, fill:"var(--text)"}, a || {}));
+  parts.forEach(function(s, i){
+    var ts = document.createElementNS(NS, "tspan");
+    if (i === 1){ ts.setAttribute("dy", 4); ts.setAttribute("font-size", 10.5); }
+    if (i === 2) ts.setAttribute("dy", -4);
+    ts.textContent = s; t.appendChild(ts);
+  });
+}
+function frame(id, xm, ym, xs, ys){
+  var svg = document.getElementById(id), v;
+  var X = function(q){ return P.x0 + q/xm*(P.x1-P.x0); }, Y = function(q){ return P.y0 - q/ym*(P.y0-P.y1); };
+  var c = el(svg, "clipPath", {id:"c-"+id});
+  el(c, "rect", {x:P.x0, y:P.y1, width:P.x1-P.x0, height:P.y0-P.y1});
+  for (v=0; v<=xm; v+=xs){
+    if (v) el(svg, "line", {x1:X(v), y1:P.y0, x2:X(v), y2:P.y1, stroke:"var(--grid)"});
+    el(svg, "text", {x:X(v), y:P.y0+20, "text-anchor":"middle", "font-size":13, fill:"var(--muted)"}, v.toLocaleString("en-US"));
+  }
+  for (v=0; v<=ym; v+=ys){
+    if (v) el(svg, "line", {x1:P.x0, y1:Y(v), x2:P.x1, y2:Y(v), stroke:"var(--grid)"});
+    el(svg, "text", {x:P.x0-9, y:Y(v)+4.5, "text-anchor":"end", "font-size":13, fill:"var(--muted)"}, v);
+  }
+  return {svg:svg, X:X, Y:Y,
+    line:function(f, a, b, col, main){
+      var d = "", n = 400;
+      for (var i=0; i<=n; i++){
+        var t = a + (b-a)*(1-Math.cos(Math.PI*i/n))/2, y = f(t);
+        if (isFinite(y)) d += (d ? "L" : "M") + X(t).toFixed(1) + " " + Math.max(-900, Math.min(1500, Y(y))).toFixed(1);
+      }
+      el(svg, "path", {d:d, fill:"none", stroke:col, "stroke-width":main ? 3 : 1.3, opacity:main ? 1 : 0.3, "stroke-linejoin":"round", "clip-path":"url(#c-"+id+")"});
+    },
+    eq:function(x, y){
+      [[X(x),Y(y),X(x),P.y0],[P.x0,Y(y),X(x),Y(y)]].forEach(function(l){
+        el(svg, "line", {x1:l[0], y1:l[1], x2:l[2], y2:l[3], stroke:"var(--guide)", "stroke-width":1.3, "stroke-dasharray":"2 4"});
+      });
+    },
+    dot:function(x, y){ el(svg, "circle", {cx:X(x), cy:Y(y), r:6.5, fill:"var(--ink)", stroke:"#fff", "stroke-width":2}); },
+    axes:function(){
+      el(svg, "path", {d:"M"+P.x0+" "+P.y1+"V"+P.y0+"H"+P.x1, fill:"none", stroke:"var(--axis)", "stroke-width":1.4});
+    }
+  };
+}
+var mx = (P.x0+P.x1)/2, my = (P.y0+P.y1)/2;
+function rot(x){ return {transform:"rotate(-90 "+x+" "+my+")"}; }
+
+// Partial equilibrium: initial parameters of the tool
+(function(){
+  var th=0.5, H=100, N=100, al=0.6, be=0.4, K=2, y0=50, w0=0.5;
+  function D(y){ return function(Q){ return H*th*y/Q; }; }
+  function S(w){ return function(Q){ return (w/be)*Math.pow(Q/N, 1/be-1)*Math.pow(K, -al/be); }; }
+  var F = frame("pe", 1000, 10, 200, 2);
+  F.axes();
+  [30,40,60,70].forEach(function(y){ F.line(D(y), 1, 1000, "var(--dd)"); });
+  [0.3,0.4,0.6,0.7].forEach(function(w){ F.line(S(w), 0, 1000, "var(--ss)"); });
+  var p = Math.pow(H*th*y0/N, 1-be)*Math.pow(w0/(be*Math.pow(K, al/be)), be), q = H*th*y0/p;
+  F.eq(q, p);
+  F.line(D(y0), 1, 1000, "var(--dd)", true);
+  F.line(S(w0), 0, 1000, "var(--ss)", true);
+  F.dot(q, p);
+  sub(F.svg, mx, P.y0+44, ["Quantity (Q)"]);
+  sub(F.svg, 20, my, ["Price (P)"], rot(20));
+  window.homePE = {P:p, Q:q};
+})();
+
+// General equilibrium: initial parameters of the tool
+(function(){
+  var KS=100, LS=100, a=0.6, b=0.3, g=0.3;
+  function con(L){ return a*(1-b)*L*KS/(a*(1-b)*L + b*(1-a)*(LS-L)); }
+  function i1(L0){ var x=Math.pow(con(L0),a)*Math.pow(L0,1-a); return function(L){ return Math.pow(x/Math.pow(L,1-a), 1/a); }; }
+  function i2(L0){ var x=Math.pow(KS-con(L0),b)*Math.pow(LS-L0,1-b); return function(L){ return KS - Math.pow(x/Math.pow(LS-L,1-b), 1/b); }; }
+  var K1 = a*g*KS/(b*(1-g)+a*g), L1 = (1-a)*g*LS/((1-b)*(1-g)+(1-a)*g);
+  var F = frame("ge", 100, 100, 25, 25);
+  el(F.svg, "path", {d:"M"+P.x0+" "+P.y0+"V"+P.y1+"H"+P.x1+"V"+P.y0+"Z", fill:"none", stroke:"var(--navy)", "stroke-width":2});
+  [9,35,52,72].forEach(function(L){ F.line(i1(L), 0.01, 100, "var(--dd)"); F.line(i2(L), 0, 99.99, "var(--ss)"); });
+  F.eq(L1, K1);
+  F.line(con, 0, 100, "var(--muted)", true);
+  F.line(i1(L1), 0.01, 100, "var(--dd)", true);
+  F.line(i2(L1), 0, 99.99, "var(--ss)", true);
+  F.dot(L1, K1);
+  sub(F.svg, mx, P.y0+44, ["Labor in sector 1 (L","1",") →"]);
+  sub(F.svg, mx, P.y1-11, ["← Labor in sector 2 (L","2",")"]);
+  sub(F.svg, 20, my, ["Capital in sector 1 (K","1",") →"], rot(20));
+  sub(F.svg, P.x1+26, my, ["← Capital in sector 2 (K","2",")"], rot(P.x1+26));
+  window.homeGE = {K1:K1, L1:L1};
+})();
+})();
+</script>
+</body>
+</html>
