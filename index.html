@@ -18,7 +18,7 @@ header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);co
 .bar{max-width:1700px;margin:0 auto;padding:clamp(10px,1.8vh,24px) 24px}
 h1{font-size:clamp(25px,2.4vw,36px);line-height:1.2;font-weight:680;margin:0}
 .by{margin:3px 0 0;font-size:15.5px;color:#c7d8ec}
-main{flex:1;width:100%;max-width:1700px;margin:0 auto;padding:clamp(10px,2vh,24px) 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vh,24px);align-content:center}
+main{flex:1;width:100%;max-width:1700px;margin:0 auto;padding:clamp(10px,2vh,24px) 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vh,24px);align-content:start}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(21,34,56,.07);padding:clamp(10px,1.6vh,20px) clamp(16px,1.6vw,30px);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr auto;column-gap:clamp(16px,1.8vw,32px);transition:box-shadow .2s,transform .2s}
 .tool:hover{box-shadow:0 12px 30px rgba(21,34,56,.13);transform:translateY(-2px)}
 .fig{grid-column:1;grid-row:1/6;display:block;text-decoration:none;color:inherit;border-radius:10px;align-self:center}
@@ -97,6 +97,16 @@ a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
     <p>Isoquants and the least-cost inputs, total cost, and average and marginal cost in the short run and the long run.</p>
     <div class="row">
       <a class="btn open" href="https://anshory1972.github.io/microteach/cost/">Open simulation</a>
+      <span class="lang">In English</span>
+    </div>
+  </article>
+  <article class="tool">
+    <a class="fig" href="https://anshory1972.github.io/microteach/policy/" tabindex="-1" aria-hidden="true"><svg id="tx" viewBox="0 0 520 350"></svg></a>
+    <div class="keys"><span style="--c:var(--dd)"><i></i>demand</span><span style="--c:var(--ss)"><i></i>supply</span><span style="--c:#14946a"><i></i>tax revenue</span><span style="--c:#9aa3b2"><i></i>deadweight loss</span></div>
+    <h2><a href="https://anshory1972.github.io/microteach/policy/">Tax, Subsidy and Price Controls</a></h2>
+    <p>The effect of a government policy on prices, quantity, surplus and deadweight loss.</p>
+    <div class="row">
+      <a class="btn open" href="https://anshory1972.github.io/microteach/policy/">Open simulation</a>
       <span class="lang">In English</span>
     </div>
   </article>
@@ -233,6 +243,23 @@ function rot(x){ return {transform:"rotate(-90 "+x+" "+my+")"}; }
   sub(F.svg, mx, P.y0+44, ["Output (q)"]);
   sub(F.svg, 20, my, ["Cost per unit"], rot(20));
   window.homeCK = {ac50:ac(50), sac50:sac(50)(50)};
+})();
+// Market with a tax of 5 per unit
+(function(){
+  var F = frame("tx", 200, 20, 50, 5);
+  function D(q){ return 10*(1 - (q/100 - 1)/1.5); }
+  function S(q){ return q/10; }
+  function poly(pts, c, o){ el(F.svg, "path", {d:"M"+pts.map(function(p){ return F.X(p[0]).toFixed(1)+" "+F.Y(p[1]).toFixed(1); }).join("L")+"Z", fill:c, opacity:o}); }
+  F.axes();
+  poly([[0,D(0)],[70,12],[0,12]], "var(--dd)", 0.2);
+  poly([[0,12],[70,12],[70,7],[0,7]], "#14946a", 0.28);
+  poly([[0,7],[70,7],[0,0]], "var(--ss)", 0.2);
+  poly([[70,12],[100,10],[70,7]], "var(--ink)", 0.4);
+  F.line(D, 0, 200, "var(--dd)", true);
+  F.line(S, 0, 200, "var(--ss)", true);
+  F.dot(100, 10); F.dot(70, 12); F.dot(70, 7);
+  sub(F.svg, mx, P.y0+44, ["Quantity"]);
+  sub(F.svg, 20, my, ["Price"], rot(20));
 })();
 })();
 </script>
