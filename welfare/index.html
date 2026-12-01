@@ -93,7 +93,13 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 .seg button[aria-checked="true"]{background:var(--navy);color:#fff}
 .seg button:focus-visible{outline:3px solid #8fbdf2;outline-offset:-3px}
 @media (min-width:1500px) and (min-height:800px){.seg button{font-size:14px;padding:8px 0}}
-.ctl label sup{line-height:0}
+.ctl label sup,.fx sup,.fx sub{line-height:0}
+.grp.q{--c:var(--ss)}
+.controls{justify-content:flex-start;gap:clamp(12px,3vh,30px)}
+.legend{margin-top:auto}
+.fx{display:flex;justify-content:space-between;font-size:12.5px;line-height:1.75;color:var(--text)}
+.fx b{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (min-width:1500px) and (min-height:800px){.fx{font-size:14px;line-height:1.9}}
 </style>
 </head>
 <body>
@@ -105,13 +111,18 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 
 <main>
   <aside class="controls" id="controls">
-    <button id="reset" type="button">↺ Restore original parameters</button>
+    <button id="reset" type="button">↺ Restore original values</button>
+    <div class="grp q"><h2>Price of good x</h2><div id="grp-e"></div></div>
     <div class="grp u"><h2>Consumer</h2><div id="grp-u"></div></div>
-    <div class="grp e"><h2>Price of good x</h2><div id="grp-e"></div></div>
     <div class="grp e"><h2>Area in the demand graph</h2>
       <div class="seg" role="radiogroup" aria-label="Area in the demand graph">
         <button type="button" role="radio" data-a="CV">CV</button><button type="button" role="radio" data-a="CS">ΔCS</button><button type="button" role="radio" data-a="EV">EV</button>
       </div></div>
+    <div class="grp e"><h2>Fixed values</h2>
+      <div class="fx"><span>Initial price (p<sup>0</sup>)</span><b>4</b></div>
+      <div class="fx"><span>Income (m)</span><b>100</b></div>
+      <div class="fx"><span>Price of good y (p<sub>y</sub>)</span><b>1</b></div>
+    </div>
     <div class="legend">
       <div><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#637089" stroke-width="1.6"/></svg>Budget line</div>
       <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#2a78d6"/></svg>Initial choice</div>
@@ -128,7 +139,7 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 <section>
   <h2>About this tool</h2>
   <p>This tool shows three measures of the welfare effect of a price change: compensating variation (CV), equivalent variation (EV) and the change in consumer surplus (ΔCS). They are used in cost benefit analysis and in the valuation of non-market goods.</p>
-  <p>At the start the two prices are equal, so there is no welfare effect. Move the new price slider to change the price. The other sliders change the other parameters. The graphs and the table show the effect at once. A positive value is a welfare gain. A negative value is a welfare loss.</p>
+  <p>At the start the two prices are equal, so there is no welfare effect. Move the slider to change the price of good x. The second slider changes the share parameter α. All other values are fixed. The graphs and the table show the effect at once. A positive value is a welfare gain. A negative value is a welfare loss.</p>
 </section>
 <section>
   <h2>Model</h2>
@@ -160,11 +171,8 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 "use strict";
 var BASE = {alpha:0.6, m:100, py:1, p0:4, p1:4};
 var DEFS = [
-  {k:"alpha", grp:"u", label:"Share of good x (α)",            min:0.05, max:0.95, step:0.01, dec:2},
-  {k:"m",     grp:"u", label:"Income (m)",                     min:10,   max:200,  step:1,    dec:0},
-  {k:"py",    grp:"u", label:"Price of good y (p<sub>y</sub>)",min:0.2,  max:3,    step:0.1,  dec:1},
-  {k:"p0",    grp:"e", label:"Initial price (p<sup>0</sup>)",  min:0.5,  max:10,   step:0.1,  dec:1},
-  {k:"p1",    grp:"e", label:"New price (p<sup>1</sup>)",      min:0.5,  max:10,   step:0.1,  dec:1}
+  {k:"p1",    grp:"e", label:"New price (p<sup>1</sup>)",      min:2, max:8, step:0.1, dec:1},
+  {k:"alpha", grp:"u", label:"Share of good x (α)",            min:0.1, max:0.9, step:0.01, dec:2}
 ];
 var cur = Object.assign({}, BASE), area = "CV";
 
@@ -312,8 +320,8 @@ function bar(P, a, b, color){
 function money(v){ return fmt(v, 2); }
 function drawIC(P, m, kind){
   var s = m.s, pt = m.pts, cx = CX[P.i] + CW/2, isC = kind === "CV";
-  P.xa = axis(1.7*Math.max(pt.A.x, pt.B.x, pt.C.x, pt.E.x));
-  P.ya = axis(1.04*Math.max(s.m, m.eC, m.eE)/s.py);
+  P.xa = axis(60);
+  P.ya = axis(190);
   cardTitle(cx, 29, (isC ? "Compensating variation: CV = " : "Equivalent variation: EV = ") + money(m[kind]));
   keys(cx, 54, [{c:"var(--dd)", t:"indifference curve, u⁰"}, {c:"var(--ss)", t:"indifference curve, u¹"}]);
   keys(cx, 80, isC ? [{c:"var(--ink)", dash:true, t:"new prices, utility u⁰"}, {c:"var(--dd)", bar:true, t:"CV / p_y"}]
@@ -341,8 +349,8 @@ var AREA = {CV:{c:"var(--dd)", t:"area = CV", f:function(m){ return function(p){
             EV:{c:"var(--ss)", t:"area = EV", f:function(m){ return function(p){ return m.xh(p, m.u1); }; }}};
 function drawDemand(m){
   var P = G3, s = m.s, pt = m.pts, cx = CX[2] + CW/2, A = AREA[area], f = A.f(m), i;
-  P.xa = axis(1.3*Math.max(pt.A.x, pt.B.x, pt.C.x, pt.E.x));
-  P.ya = axis(1.6*Math.max(s.p0, s.p1));
+  P.xa = axis(50);
+  P.ya = axis(10);
   cardTitle(cx, 29, "Demand for good x: " + (area === "CS" ? "ΔCS" : area) + " = " + money(m[area]));
   keys(cx, 54, [{c:"var(--ink)", t:"Marshallian demand"}, {c:A.c, fill:true, t:A.t}]);
   keys(cx, 80, [{c:"var(--dd)", t:"Hicksian demand, u⁰"}, {c:"var(--ss)", t:"Hicksian demand, u¹"}]);
