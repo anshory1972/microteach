@@ -96,7 +96,11 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 .ctl label sup{line-height:0}
 #seg-rts{margin-bottom:clamp(5px,calc((100vh - 580px)*.06),14px)}
 .seg sub{line-height:0}
-.grp.q{--c:var(--dd)}
+.grp.q{--c:var(--ss)}
+#play{font:inherit;width:100%;margin:2px 0 0;padding:5px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--ss);background:#fff;border:1.5px solid var(--ss);border-radius:8px;cursor:pointer}
+#play:hover{background:#fdf1e8}
+#play:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+@media (min-width:1500px) and (min-height:800px){#play{font-size:14px;padding:8px}}
 .legend sub{line-height:0}
 #seg-rts button{font-size:12px}
 .ctl > .top .base{margin-right:6px}
@@ -112,7 +116,8 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 <main>
   <aside class="controls" id="controls">
     <button id="reset" type="button">↺ Restore original parameters</button>
-    <div class="grp q"><h2>Output targets</h2><div id="grp-q"></div></div>
+    <div class="grp q"><h2>Output target</h2><div id="grp-q"></div>
+      <button id="play" type="button">▶ Increase output</button></div>
     <div class="grp e"><h2>Input prices</h2><div id="grp-e"></div></div>
     <div class="grp t"><h2>Returns to scale: α + β = <span id="rts-sum"></span></h2>
       <div class="seg" id="seg-rts" role="radiogroup" aria-label="Returns to scale">
@@ -121,11 +126,12 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
       <div id="grp-t"></div></div>
     <div class="grp e"><h2>Short-run curves</h2>
       <div class="seg" id="seg-sr" role="radiogroup" aria-label="Short-run curves">
-        <button type="button" role="radio" data-a="all">All</button><button type="button" role="radio" data-a="mid">q<sub>2</sub> only</button><button type="button" role="radio" data-a="none">None</button>
+        <button type="button" role="radio" data-a="on">Show</button><button type="button" role="radio" data-a="env">Envelope</button><button type="button" role="radio" data-a="none">Hide</button>
       </div></div>
     <div class="legend">
-      <div><svg width="52" height="12"><circle cx="8" cy="6" r="5" fill="#d9661a"/><circle cx="25" cy="6" r="5" fill="#2a78d6"/><circle cx="42" cy="6" r="5" fill="#14946a"/></svg>Least cost: q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub></div>
-      <div><svg width="52" height="12"><circle cx="25" cy="6" r="4.2" fill="#fff" stroke="#2a78d6" stroke-width="2"/></svg>q<sub>1</sub>, q<sub>3</sub> with K for q<sub>2</sub></div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#2a78d6"/></svg>Initial output, q<sub>0</sub> = 40</div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#d9661a"/></svg>New output, q<sub>1</sub></div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="4.2" fill="#fff" stroke="#152238" stroke-width="2"/></svg>q<sub>1</sub> with initial K</div>
     </div>
   </aside>
 
@@ -136,11 +142,12 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 <div class="cards">
 <section>
   <h2>About this tool</h2>
-  <p>This tool shows how cost minimization gives the long-run and short-run cost curves of a firm. There are three output targets: q<sub>1</sub>, q<sub>2</sub> and q<sub>3</sub>. Each target has one color in all three graphs.</p>
+  <p>This tool shows how cost minimization gives the long-run and short-run cost curves of a firm. It starts with one output target, q<sub>0</sub> = 40, and its least-cost point.</p>
   <ol>
-    <li>For each target, the firm chooses the labor and capital with the lowest cost. This is where the isocost line is tangent to the isoquant.</li>
-    <li>The lowest cost of each target is one point on the long-run total cost curve. The expansion path gives all points.</li>
-    <li>In the short run capital is fixed. Each short-run curve uses the capital that is best for one target. It touches the long-run curve at that target and is above it at all other outputs. For this reason the long-run curve is called the envelope of the short-run curves.</li>
+    <li>The firm chooses the labor and capital with the lowest cost. This is where the isocost line is tangent to the isoquant. The long-run cost curves show this cost for every output.</li>
+    <li>Increase the output target with the slider or the button. A new isoquant appears. The least-cost point moves along the expansion path, and the cost moves along the long-run curves.</li>
+    <li>In the short run capital stays at its initial level. The white point shows the new output with the initial capital. Its cost is higher.</li>
+    <li>Each short-run curve touches the long-run curve at one output and is above it at all other outputs. Select "Envelope" to see many short-run curves. The long-run curve is their envelope.</li>
   </ol>
 </section>
 <section>
@@ -171,17 +178,17 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 <script>
 (function(){
 "use strict";
-var BASE = {q:50, d:40, w:2, r:2, al:0.5, be:0.5};
+var Q0 = 40, QMAX = 80, XMAX = 100;
+var BASE = {q:Q0, w:2, r:2, al:0.5, be:0.5};
 var DEFS = [
-  {k:"q",  grp:"q", label:"Target q<sub>2</sub>",             min:20,  max:100, step:1,    dec:0},
-  {k:"d",  grp:"q", label:"q<sub>1</sub>, q<sub>3</sub> (± %)", min:10, max:60, step:5,    dec:0},
+  {k:"q",  grp:"q", label:"Output (q<sub>1</sub>)",           min:10,  max:QMAX, step:1,   dec:0},
   {k:"w",  grp:"e", label:"Wage (w)",                         min:0.5, max:6,   step:0.1,  dec:1},
   {k:"r",  grp:"e", label:"Rent (r)",                         min:0.5, max:6,   step:0.1,  dec:1},
   {k:"al", grp:"t", label:"Capital (α)",                      min:0.3, max:0.7, step:0.01, dec:2},
   {k:"be", grp:"t", label:"Labor (β)",                        min:0.3, max:0.7, step:0.01, dec:2}
 ];
-var cur = Object.assign({}, BASE), sr = "all";
-var COL = ["var(--ss)", "var(--dd)", "var(--tr)"];
+var cur = Object.assign({}, BASE), sr = "on";
+var C0 = "var(--dd)", C1 = "var(--ss)";
 
 function fmt(v, d){
   if (!isFinite(v)) return "–";
@@ -194,6 +201,7 @@ function model(s){
   var m = {s:s}, a = s.al, b = s.be, n = a + b;
   m.n = n;
   m.B = n*Math.pow(s.r/a, a/n)*Math.pow(s.w/b, b/n);
+  m.at = function(q){ return {q:q, L:m.L(q), K:m.K(q), C:m.tc(q), ac:m.ac(q), mc:m.mc(q)}; };
   m.tc = function(q){ return m.B*Math.pow(q, 1/n); };
   m.ac = function(q){ return m.B*Math.pow(q, 1/n - 1); };
   m.mc = function(q){ return m.ac(q)/n; };
@@ -204,8 +212,11 @@ function model(s){
   m.stc = function(q, K){ return s.r*K + s.w*m.sL(q, K); };
   m.sac = function(q, K){ return m.stc(q, K)/q; };
   m.smc = function(q, K){ return s.w*m.sL(q, K)/(b*q); };
-  m.q = [s.q*(1 - s.d/100), s.q, s.q*(1 + s.d/100)];
-  m.Ks = m.q.map(m.K); m.Ls = m.q.map(m.L); m.Cs = m.q.map(m.tc);
+  m.moved = Math.abs(s.q - Q0) > 1e-9;
+  m.o0 = m.at(Q0); m.o1 = m.at(s.q);
+  // new output with the initial capital
+  var Lf = m.sL(s.q, m.o0.K);
+  m.fix = {q:s.q, L:Lf, K:m.o0.K, C:m.stc(s.q, m.o0.K), ac:m.sac(s.q, m.o0.K), mc:m.smc(s.q, m.o0.K)};
   return m;
 }
 window.costModel = model; // exposed for checking
@@ -299,6 +310,8 @@ function path(P, pts, color, o){
   });
   var a = {d:d, fill:"none", stroke:color, "stroke-linejoin":"round", "clip-path":"url(#c-"+P.id+")", "stroke-width":o.sw || 2.4};
   if (o.dash) a["stroke-dasharray"] = o.dash;
+  if (o.op) a.opacity = o.op;
+  if (o.cap) a["stroke-linecap"] = "round";
   el("path", a, layer);
 }
 function sample(a, b, n, f){
@@ -331,98 +344,116 @@ function guideV(x, ya, yb){
   if (y < yb) guide(x, y, x, yb);
 }
 
-function shown(i){ return sr === "all" || (sr === "mid" && i === 1); }
+var FAMILY = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+function small(P, x, y, color){
+  if (inside(P, x, y)) el("circle", {cx:sx(P,x), cy:sy(P,y), r:4.4, fill:color, stroke:"#fff", "stroke-width":1.4}, layer);
+}
+// part of a curve between the initial and the new output
+function moved(P, m, f){
+  if (!m.moved) return;
+  var pts = [], i;
+  for (i=0;i<=80;i++){ var q = Q0 + (m.s.q-Q0)*i/80; pts.push(f(q)); }
+  path(P, pts, C1, {sw:9, op:0.28, cap:true});
+}
 
 function drawIso(m){
-  var P = ISO, s = m.s;
-  P.xa = axis(Math.min(1.06*m.Cs[2]/s.w, 2.6*m.Ls[2]), 6);
-  P.ya = axis(Math.min(1.06*m.Cs[2]/s.r, 2.6*m.Ks[2]), 6);
+  var P = ISO, s = m.s, o0 = m.o0, o1 = m.o1, t;
+  P.xa = axis(Math.min(1.04*m.tc(QMAX)/s.w, 2.4*m.L(QMAX)), 6);
+  P.ya = axis(Math.min(1.04*m.tc(QMAX)/s.r, 2.4*m.K(QMAX)), 6);
   cardTitle(300, 29, "Cost minimization");
-  keys(300, 52, [{c:COL[0], t:"isoquant q_1"}, {c:COL[1], t:"isoquant q_2"}, {c:COL[2], t:"isoquant q_3"}]);
-  keys(300, 75, [{c:"var(--muted)", sw:1.5, t:"isocost"}, {c:"var(--ink)", sw:2, dash:"7 5", t:"expansion path"}].concat(
-    sr === "none" ? [] : [{c:COL[1], sw:1.8, dash:"3 3", t:"K fixed for q_2"}]));
+  keys(300, 52, [{c:C0, t:"isoquant q_0"}].concat(m.moved ? [{c:C1, t:"isoquant q_1"}] : [], [{c:"var(--muted)", sw:1.5, t:"isocost"}]));
+  keys(300, 75, [{c:"var(--ink)", sw:2, dash:"7 5", t:"expansion path"}].concat(sr === "none" ? [] : [{c:C0, sw:1.8, dash:"3 3", t:"initial K fixed"}]));
   axes(P, "Labor (L)", "Capital (K)");
-  guide(sx(P,m.Ls[1]), sy(P,m.Ks[1]), sx(P,m.Ls[1]), P.y0);
-  if (sr === "none") guide(P.x0, sy(P,m.Ks[1]), sx(P,m.Ls[1]), sy(P,m.Ks[1]));
-  else path(P, [[0, m.Ks[1]], [P.xa.max, m.Ks[1]]], COL[1], {sw:1.8, dash:"3 3"});
-  var t = Math.max(P.xa.max/m.Ls[2], P.ya.max/m.Ks[2]);
-  path(P, [[0, 0], [t*m.Ls[2], t*m.Ks[2]]], "var(--ink)", {sw:2, dash:"7 5"});
-  m.q.forEach(function(q, i){
-    path(P, [[0, m.Cs[i]/s.r], [m.Cs[i]/s.w, 0]], COL[i], {sw:1.4});
+  var o = m.moved ? o1 : o0;
+  guide(sx(P,o.L), sy(P,o.K), sx(P,o.L), P.y0);
+  guide(P.x0, sy(P,o.K), sx(P,o.L), sy(P,o.K));
+  if (sr !== "none") path(P, [[0, o0.K], [P.xa.max, o0.K]], C0, {sw:1.8, dash:"3 3"});
+  moved(P, m, function(q){ return [m.L(q), m.K(q)]; });
+  t = Math.max(P.xa.max/o0.L, P.ya.max/o0.K);
+  path(P, [[0, 0], [t*o0.L, t*o0.K]], "var(--ink)", {sw:2, dash:"7 5"});
+  [[o0, C0], [o1, C1]].forEach(function(z, i){
+    if (i && !m.moved) return;
+    path(P, [[0, z[0].C/s.r], [z[0].C/s.w, 0]], z[1], {sw:1.5});
+    path(P, sample(P.xa.max*1e-4, P.xa.max, 700, function(L){ return [L, m.iso(L, z[0].q)]; }), z[1], {sw:2.8});
   });
-  m.q.forEach(function(q, i){
-    path(P, sample(P.xa.max*1e-4, P.xa.max, 700, function(L){ return [L, m.iso(L, q)]; }), COL[i], {sw:2.8});
-  });
-  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.sL(m.q[i], m.Ks[1]), m.Ks[1], COL[1]); });
-  m.q.forEach(function(q, i){ dot(P, m.Ls[i], m.Ks[i], COL[i]); });
+  if (m.moved && sr !== "none") ring(P, m.fix.L, m.fix.K, "var(--ink)");
+  dot(P, o0.L, o0.K, C0);
+  if (m.moved) dot(P, o1.L, o1.K, C1);
 }
 
+function srKeys(m, word){
+  if (sr === "none") return [];
+  return (sr === "env" ? [{c:"var(--muted)", sw:1.4, t:word + ", other K"}] : []).concat(
+    [{c:C0, sw:2.2, t:word + ", initial K"}], m.moved ? [{c:C1, sw:2.2, t:word + ", K for q_1"}] : []);
+}
 function drawTC(m){
-  var P = TCP, cx = 1048;
-  P.xa = axis(1.3*m.q[2], 10);
-  P.ya = axis(Math.min(1.02*m.tc(P.xa.max), 1.8*m.Cs[2]), 6);
-  cardTitle(cx, 29, "Total cost");
-  keys(cx, 53, [{c:"var(--ink)", sw:3.4, t:"long run (LRTC)"}].concat(
-    [0,1,2].filter(shown).map(function(i){ return {c:COL[i], sw:2, t:"short run, K fixed for q_" + (i+1)}; })));
+  var P = TCP, lo = XMAX*1e-4;
+  P.xa = axis(XMAX, 10);
+  P.ya = axis(1.08*m.tc(XMAX), 6);
+  cardTitle(1048, 29, "Total cost");
+  keys(1048, 53, [{c:"var(--ink)", sw:3.4, t:"LRTC"}].concat(srKeys(m, "SRTC")));
   axes(P, "Output (q)", "Total cost");
-  path(P, sample(0, P.xa.max, 500, function(q){ return [q, q ? m.tc(q) : 0]; }), "var(--ink)", {sw:3.6});
-  m.Ks.forEach(function(K, i){
-    if (shown(i)) path(P, sample(P.xa.max*1e-4, P.xa.max, 600, function(q){ return [q, m.stc(q, K)]; }), COL[i], {sw:2});
-  });
-  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.q[i], m.stc(m.q[i], m.Ks[1]), COL[1]); });
-  m.q.forEach(function(q, i){ dot(P, q, m.Cs[i], COL[i]); });
+  function srtc(K, c, o){ path(P, sample(lo, XMAX, 600, function(q){ return [q, m.stc(q, K)]; }), c, o); }
+  if (sr === "env") FAMILY.forEach(function(q){ if (q !== Q0) srtc(m.K(q), "var(--muted)", {sw:1.2, op:0.45}); });
+  moved(P, m, function(q){ return [q, m.tc(q)]; });
+  path(P, sample(0, XMAX, 400, function(q){ return [q, q ? m.tc(q) : 0]; }), "var(--ink)", {sw:3.4});
+  if (sr !== "none"){
+    srtc(m.o0.K, C0, {sw:2.1});
+    if (m.moved){ srtc(m.o1.K, C1, {sw:2.1}); ring(P, m.fix.q, m.fix.C, "var(--ink)"); }
+  }
+  dot(P, Q0, m.o0.C, C0);
+  if (m.moved) dot(P, m.o1.q, m.o1.C, C1);
 }
 function drawAC(m){
-  var P = ACP, cx = 1048;
+  var P = ACP, lo = XMAX*1e-4, crs = Math.abs(m.n-1) < 1e-6, a0 = m.o0.ac;
   P.xa = TCP.xa;
-  var top = Math.max.apply(null, m.q.map(m.ac));
-  P.ya = axis(Math.max(1.7*top, 1.12*Math.min(m.mc(m.q[2]), 2.3*top), 1.12*Math.min(m.mc(m.q[0]), 2.3*top)), 6);
-  cardTitle(cx, 445, "Average cost and marginal cost");
-  keys(cx, 469, (Math.abs(m.n-1) < 1e-6 ? [{c:"var(--ink)", sw:3.4, t:"LRAC = LRMC"}] : [{c:"var(--ink)", sw:3.4, t:"LRAC"}, {c:"var(--ink)", sw:2.2, dash:"7 4", t:"LRMC"}]).concat(
-    sr === "none" ? [] : sr === "mid" ? [{c:COL[1], sw:2.2, t:"SRAC, K fixed for q_2"}, {c:COL[1], sw:1.8, dash:"4 3", t:"SRMC, K fixed for q_2"}]
-    : [{c:"var(--muted)", sw:2.2, t:"SRAC"}, {c:"var(--muted)", sw:1.8, dash:"4 3", t:"SRMC"},
-       {c:COL[0], sw:2.2, t:"K for q_1"}, {c:COL[1], sw:2.2, t:"K for q_2"}, {c:COL[2], sw:2.2, t:"K for q_3"}]));
+  P.ya = axis(Math.max(2.2*a0, 1.12*Math.min(Math.max(m.ac(XMAX), m.mc(XMAX)), 4*a0)), 6);
+  cardTitle(1048, 445, "Average cost and marginal cost");
+  keys(1048, 469, (crs ? [{c:"var(--ink)", sw:3.4, t:"LRAC = LRMC"}] : [{c:"var(--ink)", sw:3.4, t:"LRAC"}, {c:"var(--ink)", sw:2.2, dash:"7 4", t:"LRMC"}])
+    .concat(srKeys(m, "SRAC"), sr === "none" ? [] : [{c:"var(--muted)", sw:1.8, dash:"4 3", t:"SRMC"}]));
   axes(P, "Output (q)", "Cost per unit");
-  var lo = P.xa.max*1e-4;
-  path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.mc(q)]; }), "var(--ink)", {sw:2.2, dash:"7 4"});
-  path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.ac(q)]; }), "var(--ink)", {sw:3.6});
-  m.Ks.forEach(function(K, i){
-    if (!shown(i)) return;
-    path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.smc(q, K)]; }), COL[i], {sw:1.6, dash:"4 3"});
-    path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.sac(q, K)]; }), COL[i], {sw:2});
-  });
-  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.q[i], m.sac(m.q[i], m.Ks[1]), COL[1]); });
-  m.q.forEach(function(q, i){
-    if (inside(P, q, m.mc(q)) && Math.abs(m.mc(q)/m.ac(q)-1) > 1e-6) el("circle", {cx:sx(P,q), cy:sy(P,m.mc(q)), r:4.2, fill:COL[i], stroke:"#fff", "stroke-width":1.4, "class":"mcdot"}, layer);
-    dot(P, q, m.ac(q), COL[i]);
-  });
+  function srac(K, c, o){ path(P, sample(lo, XMAX, 600, function(q){ return [q, m.sac(q, K)]; }), c, o); }
+  function srmc(K, c){ path(P, sample(lo, XMAX, 600, function(q){ return [q, m.smc(q, K)]; }), c, {sw:1.7, dash:"4 3"}); }
+  if (sr === "env") FAMILY.forEach(function(q){ if (q !== Q0) srac(m.K(q), "var(--muted)", {sw:1.2, op:0.45}); });
+  moved(P, m, function(q){ return [q, m.ac(q)]; });
+  if (!crs){
+    moved(P, m, function(q){ return [q, m.mc(q)]; });
+    path(P, sample(lo, XMAX, 600, function(q){ return [q, m.mc(q)]; }), "var(--ink)", {sw:2.2, dash:"7 4"});
+  }
+  path(P, sample(lo, XMAX, 600, function(q){ return [q, m.ac(q)]; }), "var(--ink)", {sw:3.4});
+  if (sr !== "none"){
+    srmc(m.o0.K, C0); srac(m.o0.K, C0, {sw:2.1});
+    if (m.moved){ srmc(m.o1.K, C1); srac(m.o1.K, C1, {sw:2.1}); ring(P, m.fix.q, m.fix.ac, "var(--ink)"); }
+  }
+  if (!crs){ small(P, Q0, m.o0.mc, C0); if (m.moved) small(P, m.o1.q, m.o1.mc, C1); }
+  dot(P, Q0, m.o0.ac, C0);
+  if (m.moved) dot(P, m.o1.q, m.o1.ac, C1);
 }
 function drawLinks(m){
-  m.q.forEach(function(q, i){ guideV(sx(TCP, q), sy(TCP, m.Cs[i]), ACP.y0); });
+  guideV(sx(TCP, Q0), sy(TCP, m.o0.C), ACP.y0);
+  if (m.moved) guideV(sx(TCP, m.o1.q), sy(TCP, m.o1.C), ACP.y0);
 }
 
 function drawTable(m){
   var T = 576, x0 = 20, x1 = 580;
   cardTitle(300, T+29, "Results");
-  var cols = ["q","L","K","Cost","AC","MC","AC/MC"], cx = [180, 240, 300, 365, 430, 490, 549];
-  cols.forEach(function(c, i){ txt(cx[i], T+57, c, {"text-anchor":"middle", "font-size":14, "font-weight":650}); });
-  el("line", {x1:x0, y1:T+67, x2:x1, y2:T+67, stroke:"var(--axis)", "stroke-width":1.2}, layer);
-  var K2 = m.Ks[1], rows = [0,1,2].map(function(i){
-    var q = m.q[i];
-    return {c:COL[i], t:"q_"+(i+1)+", long run", v:[q, m.Ls[i], m.Ks[i], m.Cs[i], m.ac(q), m.mc(q), m.ac(q)/m.mc(q)]};
-  });
-  [0,2].forEach(function(i){
-    var q = m.q[i], L = m.sL(q, K2);
-    rows.push({t:"q_"+(i+1)+", K for q_2", v:[q, L, K2, m.stc(q, K2), m.sac(q, K2), m.smc(q, K2), NaN]});
-  });
-  rows.forEach(function(r, j){
-    var y = T + 89 + j*31;
-    if (j) el("line", {x1:x0, y1:y-20.5, x2:x1, y2:y-20.5, stroke:"var(--line)"}, layer);
-    el("circle", r.c ? {cx:x0+9, cy:y-5, r:6, fill:r.c} : {cx:x0+9, cy:y-5, r:4.8, fill:"#fff", stroke:COL[1], "stroke-width":2}, layer);
-    txt(x0+24, y, r.t, {"font-size":14, fill:"var(--text)"});
-    r.v.forEach(function(v, i){
-      txt(cx[i], y, isFinite(v) ? fmt(v, i === 6 ? 2 : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : 2) : "–",
-        {"font-size":14, "text-anchor":"middle", "font-weight": i === 3 ? 650 : 400});
+  var cols = ["q","L","K","Cost","AC","MC"], cx = [222, 293, 364, 435, 500, 556], ks = ["q","L","K","C","ac","mc"];
+  cols.forEach(function(c, i){ txt(cx[i], T+60, c, {"text-anchor":"middle", "font-size":15, "font-weight":650}); });
+  el("line", {x1:x0, y1:T+71, x2:x1, y2:T+71, stroke:"var(--axis)", "stroke-width":1.2}, layer);
+  el("rect", {x:x0, y:T+149, width:x1-x0, height:34, rx:6, fill:"#eaf2fc"}, layer);
+  function num(v){ return fmt(v, Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : 2); }
+  [["Initial, q_0", m.o0, C0], ["New, q_1", m.o1, C1], ["Change, %"], ["q_1 with initial K", m.fix, "ring"]].forEach(function(r, j){
+    var y = T + 96 + j*37.5;
+    if (j === 1) el("line", {x1:x0, y1:y-24, x2:x1, y2:y-24, stroke:"var(--line)"}, layer);
+    if (r[2] === "ring") el("circle", {cx:x0+11, cy:y-5, r:4.8, fill:"#fff", stroke:"var(--ink)", "stroke-width":2}, layer);
+    else if (r[2]) el("circle", {cx:x0+11, cy:y-5, r:6, fill:r[2]}, layer);
+    txt(x0+26, y, r[0], {"font-size":14.5, fill:"var(--text)"});
+    ks.forEach(function(k, i){
+      var s;
+      if (r[1]) s = j && !m.moved ? "–" : num(r[1][k]);
+      else if (!m.moved) s = "–";
+      else { var d = 100*(m.o1[k]/m.o0[k] - 1); s = (d > 0.005 ? "+" : "") + fmt(d, 2); }
+      txt(cx[i], y, s, {"font-size":14.5, "text-anchor":"middle", "font-weight": k === "C" ? 650 : 400});
     });
   });
 }
@@ -472,7 +503,7 @@ DEFS.forEach(function(d){
     '<input type="range" id="'+id+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+BASE[d.k]+'">';
   document.getElementById("grp-" + d.grp).appendChild(box);
   inputs[d.k] = box.querySelector("input");
-  inputs[d.k].addEventListener("input", function(){ cur[d.k] = parseFloat(inputs[d.k].value); show(d); markRts(); render(); });
+  inputs[d.k].addEventListener("input", function(){ if (d.k === "q") stop(); cur[d.k] = parseFloat(inputs[d.k].value); show(d); markRts(); render(); });
   show(d);
 });
 [["seg-rts", pickRts], ["seg-sr", pickSr]].forEach(function(g){
@@ -487,11 +518,29 @@ DEFS.forEach(function(d){
     });
   });
 });
+var timer = 0, playBtn = document.getElementById("play");
+function stop(){
+  if (timer) clearInterval(timer);
+  timer = 0; playBtn.textContent = "▶ Increase output";
+}
+function play(){
+  if (timer) { stop(); return; }
+  if (cur.q >= QMAX - 1e-6) { setv("q", Q0); render(); }
+  var from = cur.q, t0 = performance.now(), dur = 160*(QMAX - from);
+  playBtn.textContent = "❚❚ Pause";
+  timer = setInterval(function(){
+    var u = Math.min(1, (performance.now() - t0)/dur);
+    setv("q", from + (QMAX - from)*u); render();
+    if (u >= 1) stop();
+  }, 33);
+}
+playBtn.addEventListener("click", play);
 document.getElementById("reset").addEventListener("click", function(){
+  stop();
   DEFS.forEach(function(d){ setv(d.k, BASE[d.k]); });
-  markRts(); pickSr("all");
+  markRts(); pickSr("on");
 });
-markRts(); pickSr("all");
+markRts(); pickSr("on");
 })();
 </script>
 </body>
