@@ -110,6 +110,16 @@ a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
       <span class="lang">In English</span>
     </div>
   </article>
+  <article class="tool">
+    <a class="fig" href="https://anshory1972.github.io/microteach/ces/" tabindex="-1" aria-hidden="true"><svg id="cx" viewBox="0 0 520 350"></svg></a>
+    <div class="keys"><span style="--c:var(--ink)"><i></i>isoquant, σ = 1</span><span style="--c:var(--dd)"><i></i>σ = 0, 0.5, 2, ∞</span></div>
+    <h2><a href="https://anshory1972.github.io/microteach/ces/">CES Production Function</a></h2>
+    <p>The elasticity of substitution: isoquants, the choice of inputs and the share of labor in cost.</p>
+    <div class="row">
+      <a class="btn open" href="https://anshory1972.github.io/microteach/ces/">Open simulation</a>
+      <span class="lang">In English</span>
+    </div>
+  </article>
 </main>
 
 <script>
@@ -260,6 +270,20 @@ function rot(x){ return {transform:"rotate(-90 "+x+" "+my+")"}; }
   F.dot(100, 10); F.dot(70, 12); F.dot(70, 7);
   sub(F.svg, mx, P.y0+44, ["Quantity"]);
   sub(F.svg, 20, my, ["Price"], rot(20));
+})();
+// CES isoquants through the same point
+(function(){
+  var F = frame("cx", 150, 150, 25, 25);
+  function iso(s){ var r = 1 - 1/s; return function(L){ var z = 2*(1 - 0.5*Math.pow(L/50, r)); return z > 0 ? 50*Math.pow(z, 1/r) : (s > 1 ? NaN : 1e4); }; }
+  F.axes();
+  el(F.svg, "path", {d:"M"+F.X(50)+" "+F.Y(150)+"V"+F.Y(50)+"H"+F.X(150), fill:"none", stroke:"var(--dd)", "stroke-width":1.5, opacity:0.55});
+  el(F.svg, "path", {d:"M"+F.X(0)+" "+F.Y(100)+"L"+F.X(100)+" "+F.Y(0), fill:"none", stroke:"var(--dd)", "stroke-width":1.5, opacity:0.55});
+  F.line(iso(0.5), 25.2, 150, "var(--dd)");
+  F.line(iso(2), 0.01, 150, "var(--dd)");
+  F.line(function(L){ return 2500/L; }, 1, 150, "var(--ink)", true);
+  F.dot(50, 50);
+  sub(F.svg, mx, P.y0+44, ["Labor (L)"]);
+  sub(F.svg, 20, my, ["Capital (K)"], rot(20));
 })();
 })();
 </script>

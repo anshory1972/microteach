@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CES Production Function</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eef2f7; --card:#ffffff; --ink:#152238; --text:#3c4a60; --muted:#637089; --line:#e2e8f0; --grid:#eef1f6; --axis:#b3bdcc;
+  --navy:#14304f; --dd:#2a78d6; --ss:#d9661a; --ac:#6a4fc0; --tr:#14946a; --pi:#152238; --ic:#2a78d6; --bl:#c2458a;
+  --guide0:#c6ceda; --guide1:#76839a;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);color:#fff}
+.bar{max-width:1900px;margin:0 auto;padding:7px 18px;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+h1{font-size:18px;line-height:1.25;font-weight:650;margin:0}
+.by{margin:0;font-size:13px;color:#c7d8ec}
+.dl{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);font-size:13px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.dl:hover{background:#dcebfb}
+.dl svg{display:block}
+main{max-width:1900px;margin:0 auto;padding:10px 14px 12px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:stretch}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(21,34,56,.07);display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.ctl label sub{line-height:0}
+.ctl > .base{line-height:1.2;margin:-1px 0 0}
+.controls h2{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3;font-weight:650;margin:0 0 clamp(3px,calc((100vh - 580px)*.04),10px);color:var(--ink)}
+.controls h2::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.grp.c{--c:var(--dd)} .grp.p{--c:var(--ss)}
+.ctl{margin:0 0 clamp(3px,calc((100vh - 580px)*.055),16px)}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--text)}
+.ctl .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;color:var(--ink)}
+.ctl.on .val{color:var(--c)}
+.ctl .base{color:var(--muted);font-size:10.5px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ctl input{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;display:block;background:none;cursor:pointer}
+.ctl input:focus{outline:none}
+.ctl input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-moz-range-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input::-moz-range-thumb{box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.ctl input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.fixed{font-size:11px;line-height:1.3;color:var(--muted)}
+#reset{font:inherit;width:100%;margin:0;padding:6px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#fff;background:var(--navy);border:0;border-radius:8px;cursor:pointer;transition:background .15s}
+#reset:hover{background:#24598f}
+#reset:focus-visible,.dl:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.legend{font-size:11px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.legend svg{vertical-align:middle;margin-right:4px}
+.diagram{overflow-x:auto;min-width:0}
+.diagram svg{display:block;width:100%;height:auto;max-height:calc(100vh - 68px)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .diagram svg{min-width:900px;max-height:none}
+  .dl{margin-left:0}
+}
+@media (min-width:1500px) and (min-height:800px){
+  main{grid-template-columns:290px minmax(0,1fr)}
+  .controls{padding:14px 16px}
+  .ctl .top{font-size:14px} .ctl .val{font-size:15px} .ctl .base{font-size:12.5px}
+  .controls h2{font-size:15px} .fixed,.legend{font-size:12.5px}
+  #reset{font-size:14px;padding:9px}
+  .ctl{margin-bottom:clamp(8px,calc((100vh - 700px)*.075),22px)}
+}
+.nw{white-space:nowrap}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.card{filter:drop-shadow(0 1px 2px rgba(21,34,56,.08))}
+.note{max-width:1900px;margin:0 auto;padding:4px 14px 28px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 1px 3px rgba(21,34,56,.07);color:var(--text);font-size:14.5px}
+.cards h2{font-size:16px;margin:0 0 8px;color:var(--ink);font-weight:650}
+.cards p{margin:0 0 8px}
+.cards ol,.cards ul{margin:0;padding-left:20px}
+.cards li{margin:0 0 8px}
+.cards li::marker{color:var(--dd);font-weight:600}
+.cards sub,.cards sup,.fixed sub{line-height:0}
+.muted{color:var(--muted);font-size:13px;margin:12px 4px 0}
+.grp.e{--c:#14304f} .grp.t{--c:#d9661a} .grp.u{--c:#14946a}
+.home{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);color:#fff;font-size:12.5px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.home:hover{background:rgba(255,255,255,.16)}
+.home:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #c9d3e0;border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 0;border:0;background:#fff;color:var(--text);cursor:pointer}
+.seg button + button{border-left:1px solid #c9d3e0}
+.seg button[aria-checked="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:3px solid #8fbdf2;outline-offset:-3px}
+@media (min-width:1500px) and (min-height:800px){.seg button{font-size:14px;padding:8px 0}}
+.ctl label sup,.fx sup,.fx sub{line-height:0}
+.grp.q{--c:var(--ss)}
+.controls{justify-content:flex-start;gap:clamp(12px,3vh,30px)}
+.legend{margin-top:auto}
+.fx{display:flex;justify-content:space-between;font-size:12.5px;line-height:1.75;color:var(--text)}
+.fx b{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (min-width:1500px) and (min-height:800px){.fx{font-size:14px;line-height:1.9}}
+.seg.two{grid-template-columns:1fr 1fr}
+#seg-sig{margin-bottom:clamp(5px,1vh,12px)}
+.grp.d{--c:var(--navy)}
+.grab{cursor:grab;touch-action:none;outline:none}
+.grab:active{cursor:grabbing}
+.grab:focus-visible{stroke:#8fbdf2;stroke-width:3}
+.controls{gap:clamp(8px,1.8vh,26px)}
+#play{font:inherit;width:100%;margin:2px 0 0;padding:5px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--navy);background:#fff;border:1.5px solid var(--navy);border-radius:8px;cursor:pointer}
+#play:hover{background:#eaf2fc}
+#play:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+@media (min-width:1500px) and (min-height:800px){#play{font-size:14px;padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="home" id="home" href="https://anshory1972.github.io/microteach/">← All tools</a>
+  <h1>CES Production Function and the Elasticity of Substitution</h1>
+  <p class="by">by Arief Anshory Yusuf</p>
+</div></header>
+
+<main>
+  <aside class="controls" id="controls">
+    <button id="reset" type="button">↺ Restore original values</button>
+    <div class="grp d"><h2>Elasticity of substitution</h2>
+      <div class="seg" id="seg-sig" role="radiogroup" aria-label="Special cases">
+        <button type="button" role="radio" data-a="0">σ = 0</button><button type="button" role="radio" data-a="1">σ = 1</button><button type="button" role="radio" data-a="inf">σ = ∞</button>
+      </div>
+      <div id="grp-d"></div>
+      <button id="play" type="button">▶ Vary σ from 0 to 3</button></div>
+    <div class="grp q"><h2>Input price</h2><div id="grp-q"></div></div>
+    <div class="grp e"><h2>Other values of σ</h2>
+      <div class="seg two" id="seg-cmp" role="radiogroup" aria-label="Other values of sigma">
+        <button type="button" role="radio" data-a="hide">Hide</button><button type="button" role="radio" data-a="show">Compare</button>
+      </div></div>
+    <div class="grp e"><h2>Fixed values</h2>
+      <div class="fx"><span>Rent (r)</span><b>2</b></div>
+      <div class="fx"><span>Output of the firm (q)</span><b>50</b></div>
+    </div>
+    <div class="legend">
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#2a78d6"/></svg>Initial choice, w = 2</div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#d9661a"/></svg>New choice</div>
+    </div>
+  </aside>
+
+  <div class="diagram"><svg id="fig" viewBox="-6 -4 1492 824" role="img" aria-label="Isoquant map, production surface in three dimensions, capital-labor ratio, share of labor in cost, and results"></svg></div>
+</main>
+
+<div class="note">
+<div class="cards">
+<section>
+  <h2>About this tool</h2>
+  <p>The elasticity of substitution (σ) measures how easily a firm can replace one input with another. This tool shows how σ changes the isoquant, the choice of inputs and the share of labor in cost.</p>
+  <ol>
+    <li>Change σ. The isoquant for q = 50 always passes through the initial choice with the same slope. Only the curvature changes. The whole isoquant map and the 3D surface change with it.</li>
+    <li>Drag the 3D graph to rotate it. Each line on the surface has one height (output). Seen from above, these lines are the isoquant map.</li>
+    <li>Change the wage. The firm moves along the isoquant to the new least-cost choice. A higher σ gives a larger change in K/L.</li>
+    <li>Look at the share of labor. When the wage rises, the share rises if σ is below 1, does not change if σ = 1, and falls if σ is above 1.</li>
+  </ol>
+</section>
+<section>
+  <h2>Model</h2>
+  <ul>
+    <li>CES production function: <span class="nw">q = 50[0.5(K/50)<sup>ρ</sup> + 0.5(L/50)<sup>ρ</sup>]<sup>1/ρ</sup></span>, where <span class="nw">σ = 1/(1 − ρ)</span>.</li>
+    <li>At the start <span class="nw">K = L = 50</span> and <span class="nw">w = r = 2</span>. Each input has one half of the cost.</li>
+    <li>σ = 0: Leontief. The inputs are used in fixed proportions. <span class="nw">q = min(K, L)</span>.</li>
+    <li>σ = 1: Cobb-Douglas. <span class="nw">q = K<sup>0.5</sup>L<sup>0.5</sup></span>.</li>
+    <li>σ = ∞: linear. The inputs are perfect substitutes. <span class="nw">q = 0.5K + 0.5L</span>. The firm uses only the cheaper input.</li>
+  </ul>
+</section>
+<section>
+  <h2>Equations</h2>
+  <ul>
+    <li>Cost minimization: the slope of the isoquant, <span class="nw">(K/L)<sup>1/σ</sup></span>, equals <span class="nw">w/r</span>.</li>
+    <li>Choice of inputs: <span class="nw">K/L = (w/r)<sup>σ</sup></span>. On the logarithmic scales of the graph this is a straight line with slope σ, so <span class="nw">σ = Δln(K/L) / Δln(w/r)</span>.</li>
+    <li>Share of labor in cost: <span class="nw">wL/C = (w/r)<sup>1−σ</sup> / [1 + (w/r)<sup>1−σ</sup>]</span>.</li>
+    <li>Cost of the output: <span class="nw">C = 200[0.5 + 0.5(w/2)<sup>1−σ</sup>]<sup>1/(1−σ)</sup></span>. A higher σ gives a lower cost at every wage except w = 2.</li>
+  </ul>
+</section>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var W0 = 2, R = 2, X0 = 50, A = 0.5, C0 = 200, SMAX = 3;
+var BASE = {sig:1, w:W0};
+var DEFS = [
+  {k:"sig", grp:"d", label:"Elasticity (σ)", min:0, max:SMAX, step:0.05, dec:2},
+  {k:"w",   grp:"q", label:"Wage (w)",       min:1, max:4,    step:0.05, dec:2}
+];
+var cur = Object.assign({}, BASE), cmp = "hide";
+var ONE = 1e-9;
+
+function fmt(v, d){
+  if (v === Infinity) return "∞";
+  if (!isFinite(v)) return "–";
+  if (Math.abs(v) < 0.5*Math.pow(10, -d)) v = 0;
+  return v.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d}).replace("-", "−");
+}
+
+// ---------- model (inputs relative to the initial choice; om = wage relative to the initial wage) ----------
+function ces(sig){
+  var f = {sig:sig}, cd = Math.abs(sig-1) < ONE, inf = sig === Infinity, leo = sig < ONE, rho = inf ? 1 : 1 - 1/sig;
+  f.rho = rho;
+  // point on the isoquant with capital-labor ratio k
+  f.at = function(k){
+    if (leo) return {L:1, K:1};
+    var l = cd ? Math.pow(k, -A) : Math.pow(A*Math.pow(k, rho) + 1 - A, -1/rho);
+    return {L:l, K:k*l};
+  };
+  f.ratio = function(om){
+    if (leo) return 1;
+    if (inf) return Math.abs(om-1) < ONE ? 1 : om > 1 ? Infinity : 0;
+    return Math.pow(om, sig);
+  };
+  f.c = function(om){
+    if (inf) return Math.min(1, om);
+    if (cd) return Math.pow(om, 1-A);
+    return Math.pow(A + (1-A)*Math.pow(om, 1-sig), 1/(1-sig));
+  };
+  f.share = function(om){
+    if (inf) return Math.abs(om-1) < ONE ? 1-A : om > 1 ? 0 : 1;
+    var z = (1-A)*Math.pow(om, 1-sig);
+    return z/(A + z);
+  };
+  f.F = function(k, l){
+    if (inf) return A*k + (1-A)*l;
+    if (k < 1e-9 || l < 1e-9) return sig > 1 ? Math.pow(A*Math.pow(k, rho) + (1-A)*Math.pow(l, rho), 1/rho) : 0;
+    if (leo) return Math.min(k, l);
+    if (cd) return Math.pow(k, A)*Math.pow(l, 1-A);
+    return Math.pow(A*Math.pow(k, rho) + (1-A)*Math.pow(l, rho), 1/rho);
+  };
+  // least-cost choice in levels
+  f.choose = function(om){
+    var k = f.ratio(om), p = k === Infinity ? {L:0, K:1/A} : k === 0 ? {L:1/(1-A), K:0} : f.at(k), w = om*W0;
+    var o = {w:w, om:om, L:p.L*X0, K:p.K*X0, k:k, C:C0*f.c(om), share:100*f.share(om)};
+    return o;
+  };
+  // isoquant as a list of points in levels
+  f.iso = function(){
+    if (leo) return [[X0, 400], [X0, X0], [400, X0]];
+    if (inf) return [[0, X0/A], [X0/(1-A), 0]];
+    var out = [], i;
+    if (sig > 1) out.push([0, X0*Math.pow(A, -1/rho)]);
+    for (i=0;i<=400;i++){ var p = f.at(Math.exp(6 - 12*i/400)); out.push([p.L*X0, p.K*X0]); }
+    if (sig > 1) out.push([X0*Math.pow(1-A, -1/rho), 0]);
+    return out;
+  };
+  return f;
+}
+function model(s){
+  var m = {s:s, f:ces(s.sig)};
+  m.om = s.w/W0;
+  m.o0 = m.f.choose(1); m.o1 = m.f.choose(m.om);
+  m.moved = Math.abs(m.om - 1) > 1e-9;
+  m.isCD = Math.abs(s.sig - 1) < ONE;
+  return m;
+}
+window.cesModel = function(s){ return model(s); }; window.cesLine = function(sig, q){ return fine(ces(sig), q); }; window.cesF = function(sig, K, L){ return X0*ces(sig).F(K/X0, L/X0); }; // exposed for checking
+
+// ---------- drawing helpers ----------
+var NS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById("fig");
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var a in attrs) e.setAttribute(a, attrs[a]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+function txt(x, y, s, attrs){
+  var t = el("text", Object.assign({x:x, y:y, "font-size":14, fill:"var(--ink)"}, attrs || {}), layer);
+  t.textContent = s;
+  return t;
+}
+function clampPx(v){ return Math.max(-3000, Math.min(5000, v)); }
+var ISO = {id:"iso", x0:76, x1:468, y1:120, y0:446, lab:52};
+var KLP = {id:"kl",  x0:84, x1:660, y1:586, y0:758, lab:64};
+var SHP = {id:"sh",  x0:826, x1:1404, y1:586, y0:758, lab:58};
+ISO.fx = function(v){ return v/150; };  ISO.fy = ISO.fx;
+function lg(a, b){ return function(v){ return Math.log(v/a)/Math.log(b/a); }; }
+KLP.fx = SHP.fx = lg(0.5, 2); KLP.fy = lg(0.125, 8); SHP.fy = function(v){ return v/100; };
+function sx(P, v){ return P.x0 + P.fx(v)*(P.x1-P.x0); }
+function sy(P, v){ return P.y0 - P.fy(v)*(P.y0-P.y1); }
+
+var defs = el("defs", {});
+var layerCards = el("g", {}), layerGuide = el("g", {}), layer = el("g", {}), layerTop = el("g", {});
+function card(x, y, w, h){
+  el("rect", {x:x, y:y, width:w, height:h, rx:12, fill:"var(--card)", stroke:"var(--line)", "class":"card"}, layerCards);
+}
+card(0, 0, 492, 500); card(508, 0, 492, 500); card(1016, 0, 464, 500); card(0, 516, 732, 300); card(748, 516, 732, 300);
+
+function cardTitle(cx, y, s){ txt(cx, y, s, {"text-anchor":"middle", "font-size":17, "font-weight":650}); }
+function keys(cx, y, list){
+  var items = list.map(function(it){
+    var t = txt(0, y+4.5, it.t, {"font-size":14, fill:"var(--text)"});
+    return {t:t, k:it, w:t.getComputedTextLength()};
+  });
+  var x = cx - (items.reduce(function(a, it){ return a + 30 + it.w; }, 0) + 20*(items.length-1))/2;
+  items.forEach(function(it){
+    var k = it.k;
+    el("line", {x1:x+1.5, y1:y, x2:x+22, y2:y, stroke:k.c, "stroke-width":k.sw || 3, "stroke-dasharray":k.dash || "none", "stroke-linecap":k.dash ? "butt" : "round"}, layer);
+    it.t.setAttribute("x", x+30);
+    x += 30 + it.w + 20;
+  });
+}
+function axes(P, xt, yt, xlab, ylab){
+  xt.forEach(function(v, i){
+    if (sx(P,v) > P.x0+1) el("line", {x1:sx(P,v), y1:P.y0, x2:sx(P,v), y2:P.y1, stroke:"var(--grid)"}, layerGuide);
+    txt(sx(P,v), P.y0+21, String(v), {"text-anchor":"middle", "font-size":13, fill:"var(--muted)"});
+  });
+  yt.forEach(function(v){
+    if (sy(P,v) < P.y0-1) el("line", {x1:P.x0, y1:sy(P,v), x2:P.x1, y2:sy(P,v), stroke:"var(--grid)"}, layerGuide);
+    txt(P.x0-11, sy(P,v)+4.5, String(v), {"text-anchor":"end", "font-size":13, fill:"var(--muted)"});
+  });
+  el("path", {d:"M"+P.x0+" "+P.y1+"V"+P.y0+"H"+P.x1, fill:"none", stroke:"var(--axis)", "stroke-width":1.4}, layer);
+  txt((P.x0+P.x1)/2, P.y0+42, xlab, {"text-anchor":"middle", fill:"var(--text)"});
+  var x = P.x0-P.lab, y = (P.y0+P.y1)/2;
+  txt(x, y, ylab, {"text-anchor":"middle", fill:"var(--text)", transform:"rotate(-90 "+x+" "+y+")"});
+  el("rect", {x:P.x0, y:P.y1, width:P.x1-P.x0, height:P.y0-P.y1}, el("clipPath", {id:"c-"+P.id}, defs));
+}
+function path(P, pts, color, o){
+  var d = ""; o = o || {};
+  pts.forEach(function(p){
+    var X = clampPx(sx(P,p[0])), Y = clampPx(sy(P,p[1]));
+    if (isNaN(X) || isNaN(Y)) return;
+    d += (d ? "L" : "M") + X.toFixed(1) + " " + Y.toFixed(1);
+  });
+  var a = {d:d, fill:"none", stroke:color, "stroke-linejoin":"round", "clip-path":"url(#c-"+P.id+")", "stroke-width":o.sw || 2.4};
+  if (o.dash) a["stroke-dasharray"] = o.dash;
+  if (o.op) a.opacity = o.op;
+  if (o.cap) a["stroke-linecap"] = "round";
+  el("path", a, layer);
+}
+function dot(P, x, y, color){
+  var X = sx(P,x), Y = sy(P,y);
+  if (!isFinite(X) || !isFinite(Y) || X < P.x0-1 || X > P.x1+1 || Y < P.y1-1 || Y > P.y0+1) return;
+  el("circle", {cx:X, cy:Y, r:6.5, fill:color, stroke:"#fff", "stroke-width":2}, layer);
+}
+function guide(x1, y1, x2, y2){
+  if (Math.abs(x1-x2) + Math.abs(y1-y2) < 2) return;
+  el("line", {x1:x1, y1:y1, x2:x2, y2:y2, stroke:"var(--guide1)", "stroke-width":1.2, "stroke-dasharray":"2 4", "class":"guide"}, layerGuide);
+}
+// vertical guide that leaves out the places where a text is
+function guideV(x, ya, yb){
+  var cuts = [];
+  layer.querySelectorAll("text").forEach(function(t){
+    if (t.hasAttribute("transform")) return;
+    var b = t.getBBox();
+    if (x > b.x-5 && x < b.x+b.width+5 && b.y < yb && b.y+b.height > ya) cuts.push([b.y-3, b.y+b.height+3]);
+  });
+  cuts.sort(function(m, n){ return m[0]-n[0]; });
+  var y = ya;
+  cuts.forEach(function(c){ if (c[0] > y) guide(x, y, x, Math.min(c[0], yb)); y = Math.max(y, c[1]); });
+  if (y < yb) guide(x, y, x, yb);
+}
+var B0 = "var(--dd)", B1 = "var(--ss)", REF = "var(--muted)";
+var FAM = [[0,"σ = 0"], [0.5,"σ = 0.5"], [1,"σ = 1"], [2,"σ = 2"], [Infinity,"σ = ∞"]].map(function(r){ return {f:ces(r[0]), s:r[0], t:r[1]}; });
+function omPts(g){ var out = [], i; for (i=0;i<=200;i++){ var om = 0.5*Math.pow(4, i/200); out.push([om, g(om)]); } return out; }
+function klPts(f){ return f.sig === Infinity ? [[1, 0.125], [1, 8]] : omPts(f.ratio); }
+function shPts(f){ return f.sig === Infinity ? [[0.5, 100], [1, 100], [1, 0], [2, 0]] : omPts(function(om){ return 100*f.share(om); }); }
+function refs(m, P, pts){
+  if (cmp === "show") FAM.forEach(function(F){ path(P, pts(F.f), REF, {sw:1.3, op:0.55}); });
+  else if (!m.isCD) path(P, pts(FAM[2].f), REF, {sw:1.8, dash:"6 4", op:0.8});
+}
+function refKey(m){ return cmp === "show" ? [{c:REF, sw:1.4, t:"σ = 0, 0.5, 1, 2, ∞"}] : m.isCD ? [] : [{c:REF, sw:1.8, dash:"6 4", t:"σ = 1"}]; }
+function sigText(v){ return v === Infinity ? "∞" : fmt(v, 2); }
+
+var LEVELS = [25, 50, 75, 100, 125];
+function ramp(t){   // light to dark, for output from 0 to 150
+  var a = [[214,239,230],[143,208,186],[74,170,140],[24,124,97],[9,80,66]], x = Math.max(0, Math.min(0.9999, t))*4, i = Math.floor(x), u = x-i;
+  return "rgb(" + [0,1,2].map(function(c){ return Math.round(a[i][c] + (a[i+1][c]-a[i][c])*u); }).join(",") + ")";
+}
+function levelColor(q){ return ramp(0.18 + 0.82*q/150); }
+function scaled(f, q){ return f.iso().map(function(p){ return [p[0]*q/X0, p[1]*q/X0]; }); }
+function drawIso(m){
+  var P = ISO, o0 = m.o0, o1 = m.o1, i;
+  cardTitle(246, 29, "Isoquant map and cost minimization");
+  keys(246, 53, [{c:"var(--ink)", t:"q = 50, σ = " + sigText(m.s.sig)}].concat(refKey(m)));
+  if (cmp === "show") keys(246, 77, [{c:B0, sw:1.6, t:"initial isocost"}].concat(m.moved ? [{c:B1, sw:1.6, t:"new isocost"}] : []));
+  else {
+    keys(246, 77, [25,75,100,125].map(function(q){ return {c:levelColor(q), sw:2.4, t:"q = " + q}; }));
+    keys(246, 100, [{c:B0, sw:1.6, t:"initial isocost"}].concat(m.moved ? [{c:B1, sw:1.6, t:"new isocost"}] : []));
+  }
+  axes(P, [0,25,50,75,100,125,150], [0,25,50,75,100,125,150], "Labor (L)", "Capital (K)");
+  var o = m.moved ? o1 : o0;
+  guide(sx(P,o.L), sy(P,o.K), sx(P,o.L), P.y0); guide(P.x0, sy(P,o.K), sx(P,o.L), sy(P,o.K));
+  if (cmp !== "show") LEVELS.forEach(function(q){ if (q !== X0) path(P, scaled(m.f, q), levelColor(q), {sw:2.2}); });
+  refs(m, P, function(f){ return f.iso(); });
+  if (m.moved && m.s.sig > ONE) path(P, movedIso(m), B1, {sw:10, op:0.28, cap:true});
+  path(P, [[0, o0.C/R], [o0.C/o0.w, 0]], B0, {sw:1.7});
+  if (m.moved) path(P, [[0, o1.C/R], [o1.C/o1.w, 0]], B1, {sw:1.7});
+  path(P, m.f.iso(), "var(--ink)", {sw:3});
+  dot(P, o0.L, o0.K, B0);
+  if (m.moved) dot(P, o1.L, o1.K, B1);
+}
+function movedIso(m){
+  var pts = [], i, p;
+  if (m.s.sig === Infinity) return [[m.o0.L,m.o0.K],[m.o1.L,m.o1.K]];
+  for (i=0;i<=60;i++){ p = m.f.at(Math.pow(m.o1.k, i/60)); pts.push([p.L*X0, p.K*X0]); }
+  return pts;
+}
+
+// ---------- surface in three dimensions; the origin is at the front, so no part of the surface is hidden ----------
+var VIEW0 = {th:45, ph:27}, view = {th:45, ph:27}, HZ = 0.72, NG = 24, XM = 150;
+var D3 = {x0:594, x1:968, y1:64, y0:424};
+function projector(){
+  var t = view.th*Math.PI/180, f = view.ph*Math.PI/180, ct = Math.cos(t), st = Math.sin(t), cf = Math.cos(f), sf = Math.sin(f);
+  var w = ct + st, hgt = sf*(ct + st) + cf*HZ;
+  var s = Math.min((D3.x1-D3.x0)/w, (D3.y0-D3.y1)/hgt);
+  var ox = (D3.x0+D3.x1)/2 - s*(ct - st)/2, oy = (D3.y0+D3.y1)/2 + s*hgt/2;
+  return function(L, K, Y){   // levels
+    var l = L/XM, k = K/XM, z = Y/XM;
+    return [ox + s*(l*ct - k*st), oy - s*((l*st + k*ct)*sf + z*HZ*cf)];
+  };
+}
+function poly3(pts, attrs){
+  el("path", Object.assign({d:"M" + pts.map(function(p){ return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L")}, attrs), layer);
+}
+function fine(f, q){
+  // isoquant with many points, with its exact ends on the border K = 150 or L = 150
+  var sc = q, out = [], i;
+  if (f.sig < ONE) return [[q, XM], [q, q], [XM, q]];
+  if (f.sig === Infinity){
+    var top = Math.min(XM, 2*q), a = [2*q - top, top], b = [top, 2*q - top];
+    return [a, b];
+  }
+  var edge = 0, lo = 0, hi = 14;      // ln(K/L) where K = 150
+  if (f.at(Math.exp(hi)).K*sc > XM){
+    for (i=0;i<60;i++){ edge = (lo+hi)/2; if (f.at(Math.exp(edge)).K*sc > XM) hi = edge; else lo = edge; }
+  } else edge = hi;
+  for (i=0;i<=160;i++){ var p = f.at(Math.exp(edge - 2*edge*i/160)); out.push([p.L*sc, p.K*sc]); }
+  if (f.sig > 1 && edge > 13.9){ var e = sc*Math.pow(A, -1/f.rho); out.unshift([0, e]); out.push([e, 0]); }
+  return out;
+}
+function drawSurface(m){
+  var pr = projector(), f = m.f, i, j, cx = 754, g = {fill:"none", stroke:"var(--grid)", "stroke-width":1};
+  cardTitle(cx, 29, "Production surface: Y = F(K, L)");
+  // back walls and floor
+  [0,50,100,150].forEach(function(v){
+    poly3([pr(0,XM,v), pr(XM,XM,v), pr(XM,0,v)], {fill:"none", stroke:"#dfe5ee", "stroke-width":1});
+    poly3([pr(v,XM,0), pr(v,XM,XM)], {fill:"none", stroke:"#dfe5ee", "stroke-width":1});
+    poly3([pr(XM,v,0), pr(XM,v,XM)], {fill:"none", stroke:"#dfe5ee", "stroke-width":1});
+    poly3([pr(v,0,0), pr(v,XM,0)], {fill:"none", stroke:"#dfe5ee", "stroke-width":1});
+    poly3([pr(0,v,0), pr(XM,v,0)], {fill:"none", stroke:"#dfe5ee", "stroke-width":1});
+  });
+  // surface, from the back to the front
+  var Z = [], d = XM/NG;
+  for (i=0;i<=NG;i++){ Z.push([]); for (j=0;j<=NG;j++) Z[i].push(X0*f.F(i*d/X0, j*d/X0)); }   // i: capital, j: labor
+  var cells = [];
+  for (i=0;i<NG;i++) for (j=0;j<NG;j++) cells.push([i, j, i + j]);
+  cells.sort(function(a, b){ return b[2] - a[2]; });
+  cells.forEach(function(c){
+    var a = c[0], b = c[1], z = (Z[a][b] + Z[a+1][b] + Z[a][b+1] + Z[a+1][b+1])/4;
+    var col = ramp(z/150);
+    poly3([pr(b*d,a*d,Z[a][b]), pr((b+1)*d,a*d,Z[a][b+1]), pr((b+1)*d,(a+1)*d,Z[a+1][b+1]), pr(b*d,(a+1)*d,Z[a+1][b])].concat([pr(b*d,a*d,Z[a][b])]),
+      {fill:col, stroke:col, "stroke-width":0.7, "fill-opacity":0.93, "class":"cell"});
+  });
+  for (i=0;i<=NG;i+=4){
+    var r1 = [], r2 = [];
+    for (j=0;j<=NG;j++){ r1.push(pr(j*d, i*d, Z[i][j])); r2.push(pr(i*d, j*d, Z[j][i])); }
+    poly3(r1, {fill:"none", stroke:"#fff", "stroke-width":0.8, opacity:0.45}); poly3(r2, {fill:"none", stroke:"#fff", "stroke-width":0.8, opacity:0.45});
+  }
+  // isoquants on the surface
+  LEVELS.forEach(function(q){
+    var pts = fine(f, q).map(function(p){ return pr(p[0], p[1], q); });
+    poly3(pts, {fill:"none", stroke: q === X0 ? "var(--ink)" : "#fff", "stroke-width": q === X0 ? 3 : 2, "stroke-linejoin":"round"});
+  });
+  if (m.moved && m.s.sig > ONE) poly3(movedIso(m).map(function(p){ return pr(p[0], p[1], X0); }), {fill:"none", stroke:B1, "stroke-width":9, opacity:0.45, "stroke-linecap":"round", "stroke-linejoin":"round"});
+  // axes at the front and the height axis at the left
+  var O = pr(0,0,0), aL = pr(XM,0,0), aK = pr(0,XM,0), aY = pr(0,XM,XM);
+  poly3([aY, aK, O, aL], {fill:"none", stroke:"var(--axis)", "stroke-width":1.5});
+  function unit(a, b){ var x = b[0]-a[0], y = b[1]-a[1], n = Math.sqrt(x*x+y*y); return [x/n, y/n]; }
+  var uL = unit(O, aL), uK = unit(O, aK), nL = [-uL[1], uL[0]], nK = [uK[1], -uK[0]];   // outward directions, below the axes
+  [0,50,100,150].forEach(function(v){
+    var p = pr(v,0,0), q = pr(0,v,0);
+    if (v){
+      txt(p[0] + nL[0]*15, p[1] + nL[1]*15 + 5, String(v), {"text-anchor":"middle", "font-size":12.5, fill:"var(--muted)"});
+      txt(q[0] + nK[0]*15, q[1] + nK[1]*15 + 5, String(v), {"text-anchor":"middle", "font-size":12.5, fill:"var(--muted)"});
+    } else txt(O[0], O[1] + 20, "0", {"text-anchor":"middle", "font-size":12.5, fill:"var(--muted)"});
+    if (v){ var h1 = pr(0,XM,v); txt(h1[0]-9, h1[1]+4.5, String(v), {"text-anchor":"end", "font-size":12.5, fill:"var(--muted)"}); }
+  });
+  var pL = pr(XM*0.5,0,0), pK = pr(0,XM*0.5,0);
+  var lab = function(p, n, s){ txt(p[0] + n[0]*40, p[1] + n[1]*40 + 5, s, {"text-anchor": n[0] > 0 ? "start" : "end", fill:"var(--text)"}); };
+  lab(pL, nL, "Labor (L)"); lab(pK, nK, "Capital (K)");
+  txt(aY[0]-4, aY[1]-14, "Output (Y)", {"text-anchor":"end", fill:"var(--text)"});
+  function d3(o, c){ var p = pr(o.L, o.K, X0); el("circle", {cx:p[0], cy:p[1], r:6.5, fill:c, stroke:"#fff", "stroke-width":2}, layer); }
+  d3(m.o0, B0);
+  if (m.moved) d3(m.o1, B1);
+  txt(cx, 488, "Drag to rotate. Lines: q = 25, 50, 75, 100, 125", {"text-anchor":"middle", "font-size":13, fill:"var(--muted)"});
+}
+function endLabels(P, val){
+  if (cmp !== "show") return;
+  FAM.forEach(function(F){
+    if (F.s === Infinity || F.s === 0.5) return;
+    txt(P.x1+10, sy(P, val(F.f))+4.5, F.t, {"font-size":13, fill:"var(--text)"});
+  });
+}
+function movedPart(m, P, g){
+  if (!m.moved || m.s.sig === Infinity) return;
+  var pts = [], i;
+  for (i=0;i<=60;i++){ var om = Math.pow(m.om, i/60); pts.push([om, g(om)]); }
+  path(P, pts, B1, {sw:10, op:0.28, cap:true});
+}
+function drawKL(m){
+  var P = KLP;
+  cardTitle(366, 545, "Capital-labor ratio");
+  keys(366, 568, [{c:"var(--ink)", t:"K/L, σ = " + sigText(m.s.sig) + " (slope = σ)"}].concat(refKey(m)));
+  axes(P, [0.5, 0.75, 1, 1.25, 1.5, 2], [0.125, 0.25, 0.5, 1, 2, 4, 8], "Relative wage (w/r), logarithmic scale", "K/L, log. scale");
+  refs(m, P, klPts);
+  movedPart(m, P, m.f.ratio);
+  path(P, klPts(m.f), "var(--ink)", {sw:3});
+  endLabels(P, function(f){ return f.ratio(2); });
+  dot(P, 1, 1, B0);
+  if (m.moved) dot(P, m.om, m.o1.k, B1);
+}
+function drawShare(m){
+  var P = SHP;
+  cardTitle(1114, 545, "Share of labor in cost");
+  keys(1114, 568, [{c:"var(--ink)", t:"share of labor, σ = " + sigText(m.s.sig)}].concat(refKey(m)));
+  axes(P, [0.5, 0.75, 1, 1.25, 1.5, 2], [0, 25, 50, 75, 100], "Relative wage (w/r), logarithmic scale", "Percent of cost");
+  refs(m, P, shPts);
+  movedPart(m, P, function(om){ return 100*m.f.share(om); });
+  path(P, shPts(m.f), "var(--ink)", {sw:3});
+  endLabels(P, function(f){ return 100*f.share(2); });
+  if (cmp === "show") txt(P.x1+10, sy(P,0)-1, "σ = ∞", {"font-size":13, fill:"var(--text)"});
+  dot(P, 1, 50, B0);
+  if (m.moved) dot(P, m.om, m.o1.share, B1);
+}
+function drawLinks(m){
+  var y1 = sy(KLP, m.o1.k);
+  guide(sx(KLP,1), sy(KLP,1), sx(KLP,1), KLP.y0); guide(KLP.x0, sy(KLP,1), sx(KLP,1), sy(KLP,1));
+  guide(sx(SHP,1), sy(SHP,50), sx(SHP,1), SHP.y0);
+  if (!m.moved) return;
+  if (isFinite(y1)){ guide(sx(KLP,m.om), y1, sx(KLP,m.om), KLP.y0); guide(KLP.x0, y1, sx(KLP,m.om), y1); }
+  guide(sx(SHP,m.om), sy(SHP,m.o1.share), sx(SHP,m.om), SHP.y0);
+}
+
+function drawTable(m){
+  var L = 1016, x0 = L+22, x1 = L+442, o0 = m.o0, o1 = m.o1;
+  cardTitle(L+232, 29, "Results");
+  var cx = [L+252, L+340, L+438];
+  ["Initial", "New", "Change, %"].forEach(function(c, i){ txt(cx[i], 64, c, {"text-anchor":"end", "font-size":15, "font-weight":650}); });
+  el("line", {x1:x0, y1:76, x2:x1, y2:76, stroke:"var(--axis)", "stroke-width":1.2}, layer);
+  [["Relative wage (w/r)", o0.w/R, o1.w/R, 2], ["Labor (L)", o0.L, o1.L, 2], ["Capital (K)", o0.K, o1.K, 2], ["K/L", o0.k, o1.k, 3],
+   ["Cost", o0.C, o1.C, 2], ["Share of labor, %", o0.share, o1.share, 2], ["Share of capital, %", 100-o0.share, 100-o1.share, 2]].forEach(function(r, j){
+    var y = 107 + j*47, d = 100*(r[2]/r[1] - 1), ok = isFinite(d);
+    if (j) el("line", {x1:x0, y1:y-29, x2:x1, y2:y-29, stroke:"var(--line)"}, layer);
+    txt(x0+4, y, r[0], {"font-size":15, fill:"var(--text)"});
+    txt(cx[0], y, fmt(r[1], r[3]), {"text-anchor":"end", "font-size":15, fill:"var(--muted)"});
+    txt(cx[1], y, fmt(r[2], r[3]), {"text-anchor":"end", "font-size":15, "font-weight":700});
+    txt(cx[2], y, ok ? (d > 0.005 ? "+" : "") + fmt(d, 2) : "∞", {"text-anchor":"end", "font-size":15, "font-weight": Math.abs(d) > 0.005 ? 650 : 400, fill: Math.abs(d) > 0.005 ? "var(--ink)" : "var(--muted)"});
+  });
+  el("rect", {x:x0-8, y:430, width:x1-x0+16, height:44, rx:8, fill:"#eaf2fc"}, layer);
+  var e = !m.moved ? "–" : m.s.sig === Infinity ? "∞" : fmt(Math.log(o1.k/o0.k)/Math.log(m.om), 2);
+  txt(x0+4, 457.5, "Δln(K/L) / Δln(w/r) = σ", {"font-size":15, "font-weight":650, fill:"var(--text)"});
+  txt(cx[2], 457.5, e, {"text-anchor":"end", "font-size":16, "font-weight":700});
+}
+
+function clear(g){ while (g.firstChild) g.removeChild(g.firstChild); }
+function render(){
+  clear(layer); clear(layerGuide); clear(defs);
+  var m = model(cur);
+  drawIso(m); drawSurface(m); drawKL(m); drawShare(m); drawTable(m); drawLinks(m);
+}
+
+// ---------- controls ----------
+var inputs = {};
+function show(d){
+  var inp = inputs[d.k], v = Math.min(cur[d.k], d.max);
+  document.getElementById("v-"+d.k).textContent = fmt(cur[d.k], d.dec);
+  inp.style.setProperty("--f", (v-d.min)/(d.max-d.min));
+  inp.style.setProperty("--b", (BASE[d.k]-d.min)/(d.max-d.min));
+  inp.parentNode.classList.toggle("on", Math.abs(cur[d.k]-BASE[d.k]) > 1e-9);
+}
+function setv(k, v){ cur[k] = v; DEFS.forEach(function(d){ if (d.k === k){ inputs[k].value = Math.min(v, d.max); show(d); } }); if (k === "sig") markSig(); }
+function mark(id, a){
+  [].forEach.call(document.querySelectorAll("#"+id+" button"), function(b, i){
+    var on = b.getAttribute("data-a") === a;
+    b.setAttribute("aria-checked", on); b.tabIndex = on || (a === "" && i === 0) ? 0 : -1;
+  });
+}
+function markSig(){ mark("seg-sig", cur.sig === Infinity ? "inf" : cur.sig < ONE ? "0" : Math.abs(cur.sig-1) < ONE ? "1" : ""); }
+DEFS.forEach(function(d){
+  var box = document.createElement("div"); box.className = "ctl";
+  box.innerHTML = '<div class="top"><label for="in-'+d.k+'">'+d.label+'</label><span class="val" id="v-'+d.k+'"></span></div>' +
+    '<input type="range" id="in-'+d.k+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+BASE[d.k]+'"><div class="base">original '+fmt(BASE[d.k], d.dec)+'</div>';
+  document.getElementById("grp-"+d.grp).appendChild(box);
+  inputs[d.k] = box.querySelector("input");
+  inputs[d.k].addEventListener("input", function(){ if (d.k === "sig") stop(); cur[d.k] = parseFloat(inputs[d.k].value); show(d); markSig(); render(); });
+  show(d);
+});
+function pickSig(a){ stop(); setv("sig", a === "inf" ? Infinity : +a); render(); }
+function pickCmp(a){ cmp = a; mark("seg-cmp", a); render(); }
+[["seg-sig", pickSig], ["seg-cmp", pickCmp]].forEach(function(g){
+  var bs = [].slice.call(document.querySelectorAll("#"+g[0]+" button"));
+  bs.forEach(function(b, i){
+    b.addEventListener("click", function(){ g[1](b.getAttribute("data-a")); });
+    b.addEventListener("keydown", function(ev){
+      var st = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+      if (!st) return;
+      ev.preventDefault();
+      var n = bs[(i+st+bs.length)%bs.length]; g[1](n.getAttribute("data-a")); n.focus();
+    });
+  });
+});
+var grab = el("rect", {x:508, y:40, width:492, height:430, fill:"transparent", "class":"grab", tabindex:0, role:"img", "aria-label":"Production surface. Use the arrow keys to rotate."}, layerTop), from = null;
+function turn(th, ph){
+  view.th = Math.max(20, Math.min(70, th)); view.ph = Math.max(12, Math.min(50, ph));
+  render();
+}
+grab.addEventListener("pointerdown", function(e){ from = {x:e.clientX, y:e.clientY, th:view.th, ph:view.ph}; grab.setPointerCapture(e.pointerId); });
+grab.addEventListener("pointermove", function(e){ if (from) turn(from.th - (e.clientX - from.x)*0.3, from.ph + (e.clientY - from.y)*0.25); });
+["pointerup", "pointercancel"].forEach(function(n){ grab.addEventListener(n, function(){ from = null; }); });
+grab.addEventListener("keydown", function(e){
+  var k = {ArrowLeft:[3,0], ArrowRight:[-3,0], ArrowUp:[0,-3], ArrowDown:[0,3]}[e.key];
+  if (!k) return;
+  e.preventDefault(); turn(view.th + k[0], view.ph + k[1]);
+});
+var timer = 0, playBtn = document.getElementById("play");
+function stop(){
+  if (timer) clearInterval(timer);
+  timer = 0; playBtn.textContent = "▶ Vary σ from 0 to 3";
+}
+playBtn.addEventListener("click", function(){
+  if (timer) { stop(); return; }
+  if (cur.sig >= SMAX - 1e-6) setv("sig", 0);
+  var from = cur.sig === 1 ? 0 : cur.sig, t0 = performance.now(), dur = 3500*(SMAX - from);
+  playBtn.textContent = "❚❚ Pause";
+  timer = setInterval(function(){
+    var u = Math.min(1, (performance.now() - t0)/dur);
+    setv("sig", from + (SMAX - from)*u); render();
+    if (u >= 1) stop();
+  }, 33);
+});
+document.getElementById("reset").addEventListener("click", function(){
+  stop(); view.th = VIEW0.th; view.ph = VIEW0.ph; DEFS.forEach(function(d){ setv(d.k, BASE[d.k]); });
+  pickCmp("hide");
+});
+markSig(); pickCmp("hide");
+})();
+</script>
+</body>
+</html>
