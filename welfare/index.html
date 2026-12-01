@@ -128,7 +128,7 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 <section>
   <h2>About this tool</h2>
   <p>This tool shows three measures of the welfare effect of a price change: compensating variation (CV), equivalent variation (EV) and the change in consumer surplus (ΔCS). They are used in cost benefit analysis and in the valuation of non-market goods.</p>
-  <p>Move the sliders on the left to change the parameters. The graphs and the table show the effect at once. A positive value is a welfare gain. A negative value is a welfare loss.</p>
+  <p>At the start the two prices are equal, so there is no welfare effect. Move the new price slider to change the price. The other sliders change the other parameters. The graphs and the table show the effect at once. A positive value is a welfare gain. A negative value is a welfare loss.</p>
 </section>
 <section>
   <h2>Model</h2>
@@ -152,13 +152,13 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
   </ul>
 </section>
 </div>
-<p class="muted">Web version of the Mathcad worksheet CV-EV-CS_2. The equations and initial values are the same as in the worksheet.</p>
+<p class="muted">Web version of the Mathcad worksheet CV-EV-CS_2. The equations are the same as in the worksheet. The worksheet example changes the price from 4 to 2.</p>
 </div>
 
 <script>
 (function(){
 "use strict";
-var BASE = {alpha:0.6, m:100, py:1, p0:4, p1:2};
+var BASE = {alpha:0.6, m:100, py:1, p0:4, p1:4};
 var DEFS = [
   {k:"alpha", grp:"u", label:"Share of good x (α)",            min:0.05, max:0.95, step:0.01, dec:2},
   {k:"m",     grp:"u", label:"Income (m)",                     min:10,   max:200,  step:1,    dec:0},
@@ -184,6 +184,7 @@ function model(s){
   m.xh = function(p, u){ return a*m.e(p, u)/p; };
   m.yh = function(p, u){ return (1-a)*m.e(p, u)/s.py; };
   m.yu = function(x, u){ return Math.pow(u/Math.pow(x, a), 1/(1-a)); };
+  m.same = Math.abs(s.p0 - s.p1) < 1e-9;   // no price change: only the initial choice is drawn
   m.u0 = m.v(s.p0); m.u1 = m.v(s.p1);
   m.eC = m.e(s.p1, m.u0);      // expenditure for u0 at the new price
   m.eE = m.e(s.p0, m.u1);      // expenditure for u1 at the initial price
@@ -319,12 +320,15 @@ function drawIC(P, m, kind){
                    : [{c:"var(--ink)", dash:true, t:"initial prices, utility u¹"}, {c:"var(--ss)", bar:true, t:"EV / p_y"}]);
   axes(P, "Good x", "Good y");
   budget(P, s.m, s.p0, s.py, "var(--dd)", "thin");
-  budget(P, s.m, s.p1, s.py, "var(--ss)", "thin");
-  if (isC) budget(P, m.eC, s.p1, s.py, "var(--ink)", "dash");
+  if (!m.same) budget(P, s.m, s.p1, s.py, "var(--ss)", "thin");
+  if (m.same) { /* no compensated budget line */ }
+  else if (isC) budget(P, m.eC, s.p1, s.py, "var(--ink)", "dash");
   else     budget(P, m.eE, s.p0, s.py, "var(--ink)", "dash");
-  [["u0","var(--dd)"],["u1","var(--ss)"]].forEach(function(c){
+  [["u0","var(--dd)"],["u1","var(--ss)"]].forEach(function(c, i){
+    if (i && m.same) return;
     path(P, sample(P.xa.max*1e-5, P.xa.max, 600, function(x){ return [x, m.yu(x, m[c[0]])]; }), c[1]);
   });
+  if (m.same) { dot(P, pt.A.x, pt.A.y, "var(--dd)"); return; }
   if (isC) bar(P, s.m/s.py, m.eC/s.py, "var(--dd)"); else bar(P, s.m/s.py, m.eE/s.py, "var(--ss)");
   var q = isC ? pt.C : pt.E;
   dot(P, pt.A.x, pt.A.y, "var(--dd)");
@@ -353,8 +357,9 @@ function drawDemand(m){
   var pa = P.ya.max*0.0005, pb = P.ya.max;
   function dem(g, c){ path(P, sample(pa, pb, 900, function(p){ return [g(p), p]; }), c); }
   dem(function(p){ return m.xh(p, m.u0); }, "var(--dd)");
-  dem(function(p){ return m.xh(p, m.u1); }, "var(--ss)");
+  if (!m.same) dem(function(p){ return m.xh(p, m.u1); }, "var(--ss)");
   dem(m.xm, "var(--ink)");
+  if (m.same) { dot(P, pt.A.x, pt.A.p, "var(--dd)"); return; }
   dot(P, pt.C.x, pt.C.p); dot(P, pt.E.x, pt.E.p);
   dot(P, pt.A.x, pt.A.p, "var(--dd)"); dot(P, pt.B.x, pt.B.p, "var(--ss)");
 }
@@ -382,7 +387,7 @@ function drawMeasures(m){
   txt(L+356, T+64, "Value", {"text-anchor":"end", "font-size":14, fill:"var(--text)"});
   el("line", {x1:L+26, y1:T+76, x2:L+456, y2:T+76, stroke:"var(--axis)", "stroke-width":1.2}, layer);
   var list = [["CV","CV","var(--dd)"],["ΔCS","CS","var(--muted)"],["EV","EV","var(--ss)"]];
-  var top = Math.max.apply(null, list.map(function(r){ return Math.abs(m[r[1]]); })) || 1;
+  var top = Math.max(1e-6, Math.max.apply(null, list.map(function(r){ return Math.abs(m[r[1]]); })));
   var bx = L+86, bw = 178;
   list.forEach(function(r, j){
     var y = T + 97 + j*51, v = m[r[1]], w = Math.abs(v)/top*bw, on = area === r[1];

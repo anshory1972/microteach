@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cost Minimization and Cost Curves</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eef2f7; --card:#ffffff; --ink:#152238; --text:#3c4a60; --muted:#637089; --line:#e2e8f0; --grid:#eef1f6; --axis:#b3bdcc;
+  --navy:#14304f; --dd:#2a78d6; --ss:#d9661a; --ac:#6a4fc0; --tr:#14946a; --pi:#152238; --ic:#2a78d6; --bl:#c2458a;
+  --guide0:#c6ceda; --guide1:#76839a;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);color:#fff}
+.bar{max-width:1900px;margin:0 auto;padding:7px 18px;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+h1{font-size:18px;line-height:1.25;font-weight:650;margin:0}
+.by{margin:0;font-size:13px;color:#c7d8ec}
+.dl{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);font-size:13px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.dl:hover{background:#dcebfb}
+.dl svg{display:block}
+main{max-width:1900px;margin:0 auto;padding:10px 14px 12px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:stretch}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(21,34,56,.07);display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.ctl label sub{line-height:0}
+.ctl > .base{line-height:1.2;margin:-1px 0 0}
+.controls h2{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3;font-weight:650;margin:0 0 clamp(3px,calc((100vh - 580px)*.04),10px);color:var(--ink)}
+.controls h2::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.grp.c{--c:var(--dd)} .grp.p{--c:var(--ss)}
+.ctl{margin:0 0 clamp(3px,calc((100vh - 580px)*.055),16px)}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--text)}
+.ctl .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;color:var(--ink)}
+.ctl.on .val{color:var(--c)}
+.ctl .base{color:var(--muted);font-size:10.5px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ctl input{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;display:block;background:none;cursor:pointer}
+.ctl input:focus{outline:none}
+.ctl input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-moz-range-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input::-moz-range-thumb{box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.ctl input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.fixed{font-size:11px;line-height:1.3;color:var(--muted)}
+#reset{font:inherit;width:100%;margin:0;padding:6px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#fff;background:var(--navy);border:0;border-radius:8px;cursor:pointer;transition:background .15s}
+#reset:hover{background:#24598f}
+#reset:focus-visible,.dl:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.legend{font-size:11px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.legend svg{vertical-align:middle;margin-right:4px}
+.diagram{overflow-x:auto;min-width:0}
+.diagram svg{display:block;width:100%;height:auto;max-height:calc(100vh - 68px)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .diagram svg{min-width:900px;max-height:none}
+  .dl{margin-left:0}
+}
+@media (min-width:1500px) and (min-height:800px){
+  main{grid-template-columns:290px minmax(0,1fr)}
+  .controls{padding:14px 16px}
+  .ctl .top{font-size:14px} .ctl .val{font-size:15px} .ctl .base{font-size:12.5px}
+  .controls h2{font-size:15px} .fixed,.legend{font-size:12.5px}
+  #reset{font-size:14px;padding:9px}
+  .ctl{margin-bottom:clamp(8px,calc((100vh - 700px)*.075),22px)}
+}
+.nw{white-space:nowrap}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.card{filter:drop-shadow(0 1px 2px rgba(21,34,56,.08))}
+.note{max-width:1900px;margin:0 auto;padding:4px 14px 28px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 1px 3px rgba(21,34,56,.07);color:var(--text);font-size:14.5px}
+.cards h2{font-size:16px;margin:0 0 8px;color:var(--ink);font-weight:650}
+.cards p{margin:0 0 8px}
+.cards ol,.cards ul{margin:0;padding-left:20px}
+.cards li{margin:0 0 8px}
+.cards li::marker{color:var(--dd);font-weight:600}
+.cards sub,.cards sup,.fixed sub{line-height:0}
+.muted{color:var(--muted);font-size:13px;margin:12px 4px 0}
+.grp.e{--c:#14304f} .grp.t{--c:#d9661a} .grp.u{--c:#14946a}
+.home{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);color:#fff;font-size:12.5px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.home:hover{background:rgba(255,255,255,.16)}
+.home:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #c9d3e0;border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 0;border:0;background:#fff;color:var(--text);cursor:pointer}
+.seg button + button{border-left:1px solid #c9d3e0}
+.seg button[aria-checked="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:3px solid #8fbdf2;outline-offset:-3px}
+@media (min-width:1500px) and (min-height:800px){.seg button{font-size:14px;padding:8px 0}}
+.ctl label sup{line-height:0}
+#seg-rts{margin-bottom:clamp(5px,calc((100vh - 580px)*.06),14px)}
+.seg sub{line-height:0}
+.grp.q{--c:var(--dd)}
+.legend sub{line-height:0}
+#seg-rts button{font-size:12px}
+.ctl > .top .base{margin-right:6px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="home" id="home" href="https://anshory1972.github.io/microteach/">← All tools</a>
+  <h1>Cost Minimization and Cost Curves: Short Run and Long Run</h1>
+  <p class="by">by Arief Anshory Yusuf</p>
+</div></header>
+
+<main>
+  <aside class="controls" id="controls">
+    <button id="reset" type="button">↺ Restore original parameters</button>
+    <div class="grp q"><h2>Output targets</h2><div id="grp-q"></div></div>
+    <div class="grp e"><h2>Input prices</h2><div id="grp-e"></div></div>
+    <div class="grp t"><h2>Returns to scale: α + β = <span id="rts-sum"></span></h2>
+      <div class="seg" id="seg-rts" role="radiogroup" aria-label="Returns to scale">
+        <button type="button" role="radio" data-a="I" title="Increasing returns to scale">Increasing</button><button type="button" role="radio" data-a="C" title="Constant returns to scale">Constant</button><button type="button" role="radio" data-a="D" title="Decreasing returns to scale">Decreasing</button>
+      </div>
+      <div id="grp-t"></div></div>
+    <div class="grp e"><h2>Short-run curves</h2>
+      <div class="seg" id="seg-sr" role="radiogroup" aria-label="Short-run curves">
+        <button type="button" role="radio" data-a="all">All</button><button type="button" role="radio" data-a="mid">q<sub>2</sub> only</button><button type="button" role="radio" data-a="none">None</button>
+      </div></div>
+    <div class="legend">
+      <div><svg width="52" height="12"><circle cx="8" cy="6" r="5" fill="#d9661a"/><circle cx="25" cy="6" r="5" fill="#2a78d6"/><circle cx="42" cy="6" r="5" fill="#14946a"/></svg>Least cost: q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub></div>
+      <div><svg width="52" height="12"><circle cx="25" cy="6" r="4.2" fill="#fff" stroke="#2a78d6" stroke-width="2"/></svg>q<sub>1</sub>, q<sub>3</sub> with K for q<sub>2</sub></div>
+    </div>
+  </aside>
+
+  <div class="diagram"><svg id="fig" viewBox="-6 -4 1492 824" role="img" aria-label="Isoquants and cost minimization, total cost curves, average and marginal cost curves, and results"></svg></div>
+</main>
+
+<div class="note">
+<div class="cards">
+<section>
+  <h2>About this tool</h2>
+  <p>This tool shows how cost minimization gives the long-run and short-run cost curves of a firm. There are three output targets: q<sub>1</sub>, q<sub>2</sub> and q<sub>3</sub>. Each target has one color in all three graphs.</p>
+  <ol>
+    <li>For each target, the firm chooses the labor and capital with the lowest cost. This is where the isocost line is tangent to the isoquant.</li>
+    <li>The lowest cost of each target is one point on the long-run total cost curve. The expansion path gives all points.</li>
+    <li>In the short run capital is fixed. Each short-run curve uses the capital that is best for one target. It touches the long-run curve at that target and is above it at all other outputs. For this reason the long-run curve is called the envelope of the short-run curves.</li>
+  </ol>
+</section>
+<section>
+  <h2>Model</h2>
+  <ul>
+    <li>Production function: <span class="nw">q = K<sup>α</sup>L<sup>β</sup></span> (Cobb-Douglas).</li>
+    <li>Returns to scale are increasing if α + β &gt; 1, constant if α + β = 1 and decreasing if α + β &lt; 1.</li>
+    <li>Cost: <span class="nw">C = wL + rK</span>.</li>
+    <li>Cost minimization: the slope of the isoquant equals the slope of the isocost line, <span class="nw">(β/α)(K/L) = w/r</span>.</li>
+    <li>Expansion path: <span class="nw">K/L = (α/β)(w/r)</span>. It is a straight line.</li>
+    <li>Short run: K is fixed, so <span class="nw">L = (q/K<sup>α</sup>)<sup>1/β</sup></span>.</li>
+  </ul>
+</section>
+<section>
+  <h2>Cost functions</h2>
+  <ul>
+    <li>Long run: <span class="nw">LRTC = B q<sup>1/(α+β)</sup></span>, where <span class="nw">B = (α+β)(r/α)<sup>α/(α+β)</sup>(w/β)<sup>β/(α+β)</sup></span>.</li>
+    <li>LRAC = LRTC/q and <span class="nw">LRMC = LRAC/(α+β)</span>. With constant returns, LRTC is a straight line and <span class="nw">LRAC = LRMC = B</span>.</li>
+    <li>Best inputs: <span class="nw">L = (β/(α+β))LRTC/w</span> and <span class="nw">K = (α/(α+β))LRTC/r</span>.</li>
+    <li>Short run: <span class="nw">SRTC = rK + wL</span>. SRAC = SRTC/q. SRMC = wL/(βq).</li>
+    <li>At the target, SRTC = LRTC, SRAC = LRAC and SRMC = LRMC. The short-run average cost curve is at its own minimum there only with constant returns to scale.</li>
+    <li>In the long run, AC/MC = α + β.</li>
+  </ul>
+</section>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var BASE = {q:50, d:40, w:2, r:2, al:0.5, be:0.5};
+var DEFS = [
+  {k:"q",  grp:"q", label:"Target q<sub>2</sub>",             min:20,  max:100, step:1,    dec:0},
+  {k:"d",  grp:"q", label:"q<sub>1</sub>, q<sub>3</sub> (± %)", min:10, max:60, step:5,    dec:0},
+  {k:"w",  grp:"e", label:"Wage (w)",                         min:0.5, max:6,   step:0.1,  dec:1},
+  {k:"r",  grp:"e", label:"Rent (r)",                         min:0.5, max:6,   step:0.1,  dec:1},
+  {k:"al", grp:"t", label:"Capital (α)",                      min:0.3, max:0.7, step:0.01, dec:2},
+  {k:"be", grp:"t", label:"Labor (β)",                        min:0.3, max:0.7, step:0.01, dec:2}
+];
+var cur = Object.assign({}, BASE), sr = "all";
+var COL = ["var(--ss)", "var(--dd)", "var(--tr)"];
+
+function fmt(v, d){
+  if (!isFinite(v)) return "–";
+  if (Math.abs(v) < 0.5*Math.pow(10, -d)) v = 0;
+  return v.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d}).replace("-", "−");
+}
+
+// ---------- model ----------
+function model(s){
+  var m = {s:s}, a = s.al, b = s.be, n = a + b;
+  m.n = n;
+  m.B = n*Math.pow(s.r/a, a/n)*Math.pow(s.w/b, b/n);
+  m.tc = function(q){ return m.B*Math.pow(q, 1/n); };
+  m.ac = function(q){ return m.B*Math.pow(q, 1/n - 1); };
+  m.mc = function(q){ return m.ac(q)/n; };
+  m.K  = function(q){ return a/n*m.tc(q)/s.r; };
+  m.L  = function(q){ return b/n*m.tc(q)/s.w; };
+  m.iso = function(L, q){ return Math.pow(q/Math.pow(L, b), 1/a); };
+  m.sL = function(q, K){ return Math.pow(q/Math.pow(K, a), 1/b); };
+  m.stc = function(q, K){ return s.r*K + s.w*m.sL(q, K); };
+  m.sac = function(q, K){ return m.stc(q, K)/q; };
+  m.smc = function(q, K){ return s.w*m.sL(q, K)/(b*q); };
+  m.q = [s.q*(1 - s.d/100), s.q, s.q*(1 + s.d/100)];
+  m.Ks = m.q.map(m.K); m.Ls = m.q.map(m.L); m.Cs = m.q.map(m.tc);
+  return m;
+}
+window.costModel = model; // exposed for checking
+
+// ---------- drawing helpers ----------
+var NS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById("fig");
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var a in attrs) e.setAttribute(a, attrs[a]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+// "_x" in a text makes the next character a subscript
+function txt(x, y, s, attrs){
+  var a = Object.assign({x:x, y:y, "font-size":14, fill:"var(--ink)"}, attrs || {});
+  var t = el("text", a, layer), size = a["font-size"], parts = s.split("_"), drop = false;
+  parts.forEach(function(p, i){
+    var rest = p;
+    if (i > 0){
+      el("tspan", {dy:4, "font-size":Math.round(size*0.75)}, t).textContent = p.charAt(0);
+      rest = p.slice(1); drop = true;
+    }
+    if (rest) { el("tspan", drop ? {dy:-4} : {}, t).textContent = rest; drop = false; }
+  });
+  return t;
+}
+function clampPx(v){ return Math.max(-3000, Math.min(5000, v)); }
+
+var ISO = {id:"iso", x0:80, x1:574, y1:92, y0:498};
+var TCP = {id:"tc",  x0:700, x1:1452, y1:72, y0:344};
+var ACP = {id:"ac",  x0:700, x1:1452, y1:488, y0:760};
+function sx(P, v){ return P.x0 + v/P.xa.max*(P.x1-P.x0); }
+function sy(P, v){ return P.y0 - v/P.ya.max*(P.y0-P.y1); }
+
+var defs = el("defs", {});
+var layerCards = el("g", {}), layerGuide = el("g", {}), layer = el("g", {});
+function card(x, y, w, h){
+  el("rect", {x:x, y:y, width:w, height:h, rx:12, fill:"var(--card)", stroke:"var(--line)", "class":"card"}, layerCards);
+}
+card(0, 0, 600, 560); card(0, 576, 600, 240); card(616, 0, 864, 400); card(616, 416, 864, 400);
+
+// axis that ends at a multiple of a round step, with at most nmax steps
+function axis(v, nmax){
+  var e = Math.pow(10, Math.floor(Math.log10(v))-1), list = [1, 2, 2.5, 5, 10, 20, 25, 50, 100];
+  for (var i=0;i<list.length;i++){
+    var st = list[i]*e, n = Math.ceil(v/st - 1e-9);
+    if (n <= nmax){
+      var dec = 0; while (dec < 4 && Math.abs(st*Math.pow(10,dec) - Math.round(st*Math.pow(10,dec))) > 1e-9*Math.pow(10,dec)) dec++;
+      return {max:n*st, step:st, n:n, dec:dec};
+    }
+  }
+}
+function cardTitle(cx, y, s){ txt(cx, y, s, {"text-anchor":"middle", "font-size":17, "font-weight":650}); }
+function keys(cx, y, list){
+  var items = list.map(function(it){
+    var t = txt(0, y+4.5, it.t, {"font-size":14, fill:"var(--text)"});
+    return {t:t, k:it, w:t.getComputedTextLength()};
+  });
+  var x = cx - (items.reduce(function(a, it){ return a + 30 + it.w; }, 0) + 20*(items.length-1))/2;
+  items.forEach(function(it){
+    var k = it.k;
+    el("line", {x1:x+1.5, y1:y, x2:x+22, y2:y, stroke:k.c, "stroke-width":k.sw || 3, "stroke-dasharray":k.dash || "none", "stroke-linecap":k.dash ? "butt" : "round"}, layer);
+    it.t.setAttribute("x", x+30);
+    x += 30 + it.w + 20;
+  });
+}
+function axes(P, xlab, ylab){
+  var i, v;
+  for (i=0; i<=P.xa.n; i++){
+    v = i*P.xa.step;
+    if (i) el("line", {x1:sx(P,v), y1:P.y0, x2:sx(P,v), y2:P.y1, stroke:"var(--grid)"}, layerGuide);
+    txt(sx(P,v), P.y0+21, fmt(v, P.xa.dec), {"text-anchor":"middle", "font-size":13, fill:"var(--muted)"});
+  }
+  for (i=0; i<=P.ya.n; i++){
+    v = i*P.ya.step;
+    if (i) el("line", {x1:P.x0, y1:sy(P,v), x2:P.x1, y2:sy(P,v), stroke:"var(--grid)"}, layerGuide);
+    txt(P.x0-11, sy(P,v)+4.5, fmt(v, P.ya.dec), {"text-anchor":"end", "font-size":13, fill:"var(--muted)"});
+  }
+  el("path", {d:"M"+P.x0+" "+P.y1+"V"+P.y0+"H"+P.x1, fill:"none", stroke:"var(--axis)", "stroke-width":1.4}, layer);
+  txt((P.x0+P.x1)/2, P.y0+43, xlab, {"text-anchor":"middle", fill:"var(--text)"});
+  var x = P.x0-58, y = (P.y0+P.y1)/2;
+  txt(x, y, ylab, {"text-anchor":"middle", fill:"var(--text)", transform:"rotate(-90 "+x+" "+y+")"});
+  el("rect", {x:P.x0, y:P.y1, width:P.x1-P.x0, height:P.y0-P.y1}, el("clipPath", {id:"c-"+P.id}, defs));
+}
+function path(P, pts, color, o){
+  var d = ""; o = o || {};
+  pts.forEach(function(p){
+    if (!isFinite(p[0]) || !isFinite(p[1])) return;
+    d += (d ? "L" : "M") + clampPx(sx(P,p[0])).toFixed(1) + " " + clampPx(sy(P,p[1])).toFixed(1);
+  });
+  var a = {d:d, fill:"none", stroke:color, "stroke-linejoin":"round", "clip-path":"url(#c-"+P.id+")", "stroke-width":o.sw || 2.4};
+  if (o.dash) a["stroke-dasharray"] = o.dash;
+  el("path", a, layer);
+}
+function sample(a, b, n, f){
+  var out = [];
+  for (var i=0;i<=n;i++) out.push(f(a + (b-a)*Math.pow(i/n, 1.7)));
+  return out;
+}
+function inside(P, x, y){ return x <= P.xa.max*1.001 && y <= P.ya.max*1.001; }
+function dot(P, x, y, color){
+  if (inside(P, x, y)) el("circle", {cx:sx(P,x), cy:sy(P,y), r:6.5, fill:color, stroke:"#fff", "stroke-width":2}, layer);
+}
+function ring(P, x, y, color){
+  if (inside(P, x, y)) el("circle", {cx:sx(P,x), cy:sy(P,y), r:4.8, fill:"#fff", stroke:color, "stroke-width":2}, layer);
+}
+function guide(x1, y1, x2, y2){
+  if (Math.abs(x1-x2) + Math.abs(y1-y2) < 2) return;
+  el("line", {x1:x1, y1:y1, x2:x2, y2:y2, stroke:"var(--guide1)", "stroke-width":1.2, "stroke-dasharray":"2 4", "class":"guide"}, layerGuide);
+}
+// vertical guide that leaves out the places where a text is
+function guideV(x, ya, yb){
+  var cuts = [];
+  layer.querySelectorAll("text").forEach(function(t){
+    if (t.hasAttribute("transform")) return;
+    var b = t.getBBox();
+    if (x > b.x-5 && x < b.x+b.width+5 && b.y < yb && b.y+b.height > ya) cuts.push([b.y-3, b.y+b.height+3]);
+  });
+  cuts.sort(function(m, n){ return m[0]-n[0]; });
+  var y = ya;
+  cuts.forEach(function(c){ if (c[0] > y) guide(x, y, x, Math.min(c[0], yb)); y = Math.max(y, c[1]); });
+  if (y < yb) guide(x, y, x, yb);
+}
+
+function shown(i){ return sr === "all" || (sr === "mid" && i === 1); }
+
+function drawIso(m){
+  var P = ISO, s = m.s;
+  P.xa = axis(Math.min(1.06*m.Cs[2]/s.w, 2.6*m.Ls[2]), 6);
+  P.ya = axis(Math.min(1.06*m.Cs[2]/s.r, 2.6*m.Ks[2]), 6);
+  cardTitle(300, 29, "Cost minimization");
+  keys(300, 52, [{c:COL[0], t:"isoquant q_1"}, {c:COL[1], t:"isoquant q_2"}, {c:COL[2], t:"isoquant q_3"}]);
+  keys(300, 75, [{c:"var(--muted)", sw:1.5, t:"isocost"}, {c:"var(--ink)", sw:2, dash:"7 5", t:"expansion path"}].concat(
+    sr === "none" ? [] : [{c:COL[1], sw:1.8, dash:"3 3", t:"K fixed for q_2"}]));
+  axes(P, "Labor (L)", "Capital (K)");
+  guide(sx(P,m.Ls[1]), sy(P,m.Ks[1]), sx(P,m.Ls[1]), P.y0);
+  if (sr === "none") guide(P.x0, sy(P,m.Ks[1]), sx(P,m.Ls[1]), sy(P,m.Ks[1]));
+  else path(P, [[0, m.Ks[1]], [P.xa.max, m.Ks[1]]], COL[1], {sw:1.8, dash:"3 3"});
+  var t = Math.max(P.xa.max/m.Ls[2], P.ya.max/m.Ks[2]);
+  path(P, [[0, 0], [t*m.Ls[2], t*m.Ks[2]]], "var(--ink)", {sw:2, dash:"7 5"});
+  m.q.forEach(function(q, i){
+    path(P, [[0, m.Cs[i]/s.r], [m.Cs[i]/s.w, 0]], COL[i], {sw:1.4});
+  });
+  m.q.forEach(function(q, i){
+    path(P, sample(P.xa.max*1e-4, P.xa.max, 700, function(L){ return [L, m.iso(L, q)]; }), COL[i], {sw:2.8});
+  });
+  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.sL(m.q[i], m.Ks[1]), m.Ks[1], COL[1]); });
+  m.q.forEach(function(q, i){ dot(P, m.Ls[i], m.Ks[i], COL[i]); });
+}
+
+function drawTC(m){
+  var P = TCP, cx = 1048;
+  P.xa = axis(1.3*m.q[2], 10);
+  P.ya = axis(Math.min(1.02*m.tc(P.xa.max), 1.8*m.Cs[2]), 6);
+  cardTitle(cx, 29, "Total cost");
+  keys(cx, 53, [{c:"var(--ink)", sw:3.4, t:"long run (LRTC)"}].concat(
+    [0,1,2].filter(shown).map(function(i){ return {c:COL[i], sw:2, t:"short run, K fixed for q_" + (i+1)}; })));
+  axes(P, "Output (q)", "Total cost");
+  path(P, sample(0, P.xa.max, 500, function(q){ return [q, q ? m.tc(q) : 0]; }), "var(--ink)", {sw:3.6});
+  m.Ks.forEach(function(K, i){
+    if (shown(i)) path(P, sample(P.xa.max*1e-4, P.xa.max, 600, function(q){ return [q, m.stc(q, K)]; }), COL[i], {sw:2});
+  });
+  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.q[i], m.stc(m.q[i], m.Ks[1]), COL[1]); });
+  m.q.forEach(function(q, i){ dot(P, q, m.Cs[i], COL[i]); });
+}
+function drawAC(m){
+  var P = ACP, cx = 1048;
+  P.xa = TCP.xa;
+  var top = Math.max.apply(null, m.q.map(m.ac));
+  P.ya = axis(Math.max(1.7*top, 1.12*Math.min(m.mc(m.q[2]), 2.3*top), 1.12*Math.min(m.mc(m.q[0]), 2.3*top)), 6);
+  cardTitle(cx, 445, "Average cost and marginal cost");
+  keys(cx, 469, (Math.abs(m.n-1) < 1e-6 ? [{c:"var(--ink)", sw:3.4, t:"LRAC = LRMC"}] : [{c:"var(--ink)", sw:3.4, t:"LRAC"}, {c:"var(--ink)", sw:2.2, dash:"7 4", t:"LRMC"}]).concat(
+    sr === "none" ? [] : sr === "mid" ? [{c:COL[1], sw:2.2, t:"SRAC, K fixed for q_2"}, {c:COL[1], sw:1.8, dash:"4 3", t:"SRMC, K fixed for q_2"}]
+    : [{c:"var(--muted)", sw:2.2, t:"SRAC"}, {c:"var(--muted)", sw:1.8, dash:"4 3", t:"SRMC"},
+       {c:COL[0], sw:2.2, t:"K for q_1"}, {c:COL[1], sw:2.2, t:"K for q_2"}, {c:COL[2], sw:2.2, t:"K for q_3"}]));
+  axes(P, "Output (q)", "Cost per unit");
+  var lo = P.xa.max*1e-4;
+  path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.mc(q)]; }), "var(--ink)", {sw:2.2, dash:"7 4"});
+  path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.ac(q)]; }), "var(--ink)", {sw:3.6});
+  m.Ks.forEach(function(K, i){
+    if (!shown(i)) return;
+    path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.smc(q, K)]; }), COL[i], {sw:1.6, dash:"4 3"});
+    path(P, sample(lo, P.xa.max, 600, function(q){ return [q, m.sac(q, K)]; }), COL[i], {sw:2});
+  });
+  if (sr !== "none") [0, 2].forEach(function(i){ ring(P, m.q[i], m.sac(m.q[i], m.Ks[1]), COL[1]); });
+  m.q.forEach(function(q, i){
+    if (inside(P, q, m.mc(q)) && Math.abs(m.mc(q)/m.ac(q)-1) > 1e-6) el("circle", {cx:sx(P,q), cy:sy(P,m.mc(q)), r:4.2, fill:COL[i], stroke:"#fff", "stroke-width":1.4, "class":"mcdot"}, layer);
+    dot(P, q, m.ac(q), COL[i]);
+  });
+}
+function drawLinks(m){
+  m.q.forEach(function(q, i){ guideV(sx(TCP, q), sy(TCP, m.Cs[i]), ACP.y0); });
+}
+
+function drawTable(m){
+  var T = 576, x0 = 20, x1 = 580;
+  cardTitle(300, T+29, "Results");
+  var cols = ["q","L","K","Cost","AC","MC","AC/MC"], cx = [180, 240, 300, 365, 430, 490, 549];
+  cols.forEach(function(c, i){ txt(cx[i], T+57, c, {"text-anchor":"middle", "font-size":14, "font-weight":650}); });
+  el("line", {x1:x0, y1:T+67, x2:x1, y2:T+67, stroke:"var(--axis)", "stroke-width":1.2}, layer);
+  var K2 = m.Ks[1], rows = [0,1,2].map(function(i){
+    var q = m.q[i];
+    return {c:COL[i], t:"q_"+(i+1)+", long run", v:[q, m.Ls[i], m.Ks[i], m.Cs[i], m.ac(q), m.mc(q), m.ac(q)/m.mc(q)]};
+  });
+  [0,2].forEach(function(i){
+    var q = m.q[i], L = m.sL(q, K2);
+    rows.push({t:"q_"+(i+1)+", K for q_2", v:[q, L, K2, m.stc(q, K2), m.sac(q, K2), m.smc(q, K2), NaN]});
+  });
+  rows.forEach(function(r, j){
+    var y = T + 89 + j*31;
+    if (j) el("line", {x1:x0, y1:y-20.5, x2:x1, y2:y-20.5, stroke:"var(--line)"}, layer);
+    el("circle", r.c ? {cx:x0+9, cy:y-5, r:6, fill:r.c} : {cx:x0+9, cy:y-5, r:4.8, fill:"#fff", stroke:COL[1], "stroke-width":2}, layer);
+    txt(x0+24, y, r.t, {"font-size":14, fill:"var(--text)"});
+    r.v.forEach(function(v, i){
+      txt(cx[i], y, isFinite(v) ? fmt(v, i === 6 ? 2 : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : 2) : "–",
+        {"font-size":14, "text-anchor":"middle", "font-weight": i === 3 ? 650 : 400});
+    });
+  });
+}
+
+function clear(g){ while (g.firstChild) g.removeChild(g.firstChild); }
+function render(){
+  clear(layer); clear(layerGuide); clear(defs);
+  var m = model(cur);
+  drawIso(m); drawTC(m); drawAC(m); drawTable(m); drawLinks(m);
+}
+
+// ---------- controls ----------
+var inputs = {};
+function show(d){
+  var inp = inputs[d.k];
+  document.getElementById("v-"+d.k).textContent = fmt(cur[d.k], d.dec);
+  inp.style.setProperty("--f", (cur[d.k]-d.min)/(d.max-d.min));
+  inp.style.setProperty("--b", (BASE[d.k]-d.min)/(d.max-d.min));
+  inp.parentNode.classList.toggle("on", Math.abs(cur[d.k]-BASE[d.k]) > 1e-9);
+}
+function setv(k, v){ cur[k] = v; inputs[k].value = v; DEFS.forEach(function(d){ if (d.k === k) show(d); }); }
+function mark(id, a){
+  [].forEach.call(document.querySelectorAll("#"+id+" button"), function(b){
+    var on = b.getAttribute("data-a") === a;
+    b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+  });
+}
+function rsum(){ return Math.round(100*(cur.al + cur.be))/100; }
+function markRts(){
+  var n = rsum();
+  mark("seg-rts", n > 1 ? "I" : n < 1 ? "D" : "C");
+  document.getElementById("rts-sum").textContent = fmt(n, 2);
+}
+// keeps the ratio of the two exponents as far as the slider range allows
+function pickRts(t){
+  var n = t === "I" ? 1.2 : t === "D" ? 0.8 : 1;
+  var al = Math.round(100*n*cur.al/(cur.al + cur.be))/100;
+  al = Math.min(0.7, n - 0.3, Math.max(0.3, n - 0.7, al));
+  setv("al", Math.round(100*al)/100); setv("be", Math.round(100*(n - al))/100);
+  markRts(); render();
+}
+function pickSr(a){ sr = a; mark("seg-sr", a); render(); }
+DEFS.forEach(function(d){
+  var box = document.createElement("div"); box.className = "ctl";
+  var id = "in-" + d.k;
+  box.innerHTML = '<div class="top"><label for="'+id+'">'+d.label+'</label><span><span class="base">original '+fmt(BASE[d.k], d.dec)+'</span><span class="val" id="v-'+d.k+'"></span></span></div>' +
+    '<input type="range" id="'+id+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+BASE[d.k]+'">';
+  document.getElementById("grp-" + d.grp).appendChild(box);
+  inputs[d.k] = box.querySelector("input");
+  inputs[d.k].addEventListener("input", function(){ cur[d.k] = parseFloat(inputs[d.k].value); show(d); markRts(); render(); });
+  show(d);
+});
+[["seg-rts", pickRts], ["seg-sr", pickSr]].forEach(function(g){
+  var bs = [].slice.call(document.querySelectorAll("#"+g[0]+" button"));
+  bs.forEach(function(b, i){
+    b.addEventListener("click", function(){ g[1](b.getAttribute("data-a")); });
+    b.addEventListener("keydown", function(ev){
+      var st = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+      if (!st) return;
+      ev.preventDefault();
+      var n = bs[(i+st+bs.length)%bs.length]; g[1](n.getAttribute("data-a")); n.focus();
+    });
+  });
+});
+document.getElementById("reset").addEventListener("click", function(){
+  DEFS.forEach(function(d){ setv(d.k, BASE[d.k]); });
+  markRts(); pickSr("all");
+});
+markRts(); pickSr("all");
+})();
+</script>
+</body>
+</html>
