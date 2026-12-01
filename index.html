@@ -15,18 +15,18 @@
 html{background:var(--page)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
 header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);color:#fff}
-.bar{max-width:1400px;margin:0 auto;padding:clamp(14px,2.6vh,30px) 24px}
+.bar{max-width:1700px;margin:0 auto;padding:clamp(14px,2.6vh,30px) 24px}
 h1{font-size:clamp(25px,2.4vw,36px);line-height:1.2;font-weight:680;margin:0}
 .by{margin:3px 0 0;font-size:15.5px;color:#c7d8ec}
-main{flex:1;width:100%;max-width:1400px;margin:0 auto;padding:clamp(12px,2.4vh,28px) 24px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);align-content:center}
+main{flex:1;width:100%;max-width:1700px;margin:0 auto;padding:clamp(12px,2.4vh,28px) 24px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);align-content:center}
 .tool{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(21,34,56,.07);padding:clamp(14px,2.2vh,24px) clamp(18px,2vw,30px);display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
 .tool:hover{box-shadow:0 12px 30px rgba(21,34,56,.13);transform:translateY(-2px)}
 .fig{display:block;text-decoration:none;color:inherit;border-radius:10px}
-.fig svg{display:block;width:100%;height:clamp(220px,calc(100vh - 352px),460px)}
+.fig svg{display:block;width:100%;height:auto;aspect-ratio:520/350;max-height:max(190px,calc(100vh - 385px))}
 .fig svg text{font-family:inherit;font-variant-numeric:tabular-nums}
-.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin:4px 0 clamp(6px,1.2vh,14px);font-size:13px;color:var(--text)}
-.keys span{display:inline-flex;align-items:center;gap:8px}
-.keys i{width:20px;height:3px;border-radius:2px;background:var(--c)}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:4px 0 clamp(6px,1.2vh,14px);font-size:13px;color:var(--text)}
+.keys span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.keys i{width:16px;height:3px;border-radius:2px;background:var(--c)}
 h2{font-size:20px;line-height:1.3;font-weight:670;margin:0 0 4px}
 h2 a{color:inherit;text-decoration:none}
 .tool p{margin:0 0 clamp(8px,1.5vh,16px);color:var(--text);flex:1}
@@ -38,11 +38,18 @@ h2 a{color:inherit;text-decoration:none}
 .xls:hover{background:#d5e6fa}
 .lang{margin-left:auto;font-size:13px;color:var(--muted)}
 a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
-@media (max-width:860px){
+@media (max-width:1500px) and (min-width:1101px){
+  .tool{padding-left:18px;padding-right:18px}
+  .keys{font-size:12px;gap:2px 10px}
+  .keys i{width:13px}
+  .btn{padding:8px 14px;font-size:13.5px}
+}
+@media (max-width:1100px){
   main{grid-template-columns:minmax(0,1fr);padding:14px;align-content:start}
   .bar{padding:16px 18px}
   .fig svg{height:auto;aspect-ratio:520/350}
   .lang{margin-left:0}
+  .tool{max-width:720px;width:100%;margin:0 auto}
 }
 </style>
 </head>
@@ -55,9 +62,9 @@ a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
 <main>
   <article class="tool">
     <a class="fig" href="https://anshory1972.github.io/keseimbangan-parsial/" tabindex="-1" aria-hidden="true"><svg id="pe" viewBox="0 0 520 350"></svg></a>
-    <div class="keys"><span style="--c:var(--dd)"><i></i>market demand (thin: other incomes)</span><span style="--c:var(--ss)"><i></i>market supply (thin: other wages)</span></div>
+    <div class="keys"><span style="--c:var(--dd)"><i></i>demand (thin: other incomes)</span><span style="--c:var(--ss)"><i></i>supply (thin: other wages)</span></div>
     <h2><a href="https://anshory1972.github.io/keseimbangan-parsial/">Short-Run Partial Equilibrium</a></h2>
-    <p>The market for one good. Nine sliders change consumers and producers. Five linked graphs show consumer choice, demand, market equilibrium, costs and profit.</p>
+    <p>The market for one good, with consumer choice, demand, market equilibrium, costs and profit.</p>
     <div class="row">
       <a class="btn open" href="https://anshory1972.github.io/keseimbangan-parsial/">Open simulation</a>
       <a class="btn xls" href="https://anshory1972.github.io/keseimbangan-parsial/partial-equilibrium-1.01.xlsx">Download Excel file</a>
@@ -68,11 +75,21 @@ a:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
   <article class="tool">
     <a class="fig" href="https://anshory1972.github.io/general-equilibrium/" tabindex="-1" aria-hidden="true"><svg id="ge" viewBox="0 0 520 350"></svg></a>
     <div class="keys"><span style="--c:var(--muted)"><i></i>contract curve</span><span style="--c:var(--dd)"><i></i>isoquants, good 1</span><span style="--c:var(--ss)"><i></i>isoquants, good 2</span></div>
-    <h2><a href="https://anshory1972.github.io/general-equilibrium/">General Equilibrium in a Closed Economy</a></h2>
-    <p>Two goods and two factors. Seven sliders change endowment, technology and preference. An Edgeworth box and a production possibility frontier show the equilibrium.</p>
+    <h2><a href="https://anshory1972.github.io/general-equilibrium/">General Equilibrium, Closed Economy</a></h2>
+    <p>Two goods and two factors, with an Edgeworth box and a production possibility frontier.</p>
     <div class="row">
       <a class="btn open" href="https://anshory1972.github.io/general-equilibrium/">Open simulation</a>
       <a class="btn xls" href="https://anshory1972.github.io/general-equilibrium/excelcgeppf.xlsx">Download Excel file</a>
+      <span class="lang">In English</span>
+    </div>
+  </article>
+  <article class="tool">
+    <a class="fig" href="https://anshory1972.github.io/microteach/welfare/" tabindex="-1" aria-hidden="true"><svg id="wf" viewBox="0 0 520 350"></svg></a>
+    <div class="keys"><span style="--c:var(--ink)"><i></i>Marshallian demand</span><span style="--c:var(--dd)"><i></i>Hicksian, u⁰</span><span style="--c:var(--ss)"><i></i>Hicksian, u¹</span></div>
+    <h2><a href="https://anshory1972.github.io/microteach/welfare/">Welfare Effects of a Price Change</a></h2>
+    <p>Compensating variation, equivalent variation and the change in consumer surplus.</p>
+    <div class="row">
+      <a class="btn open" href="https://anshory1972.github.io/microteach/welfare/">Open simulation</a>
       <span class="lang">In English</span>
     </div>
   </article>
@@ -174,6 +191,26 @@ function rot(x){ return {transform:"rotate(-90 "+x+" "+my+")"}; }
   sub(F.svg, 20, my, ["Capital in sector 1 (K","1",") →"], rot(20));
   sub(F.svg, P.x1+26, my, ["← Capital in sector 2 (K","2",")"], rot(P.x1+26));
   window.homeGE = {K1:K1, L1:L1};
+})();
+// Welfare effects of a price change: initial parameters of the tool
+(function(){
+  var a=0.6, m=100, py=1, p0=4, p1=2;
+  function e(p,u){ return Math.pow(p/a,a)*Math.pow(py/(1-a),1-a)*u; }
+  function v(p){ return Math.pow(a*m/p,a)*Math.pow((1-a)*m/py,1-a); }
+  function inv(u){ var c = a*e(1,u); return function(x){ return Math.pow(x/c, 1/(a-1)); }; }
+  function mar(x){ return a*m/x; }
+  var F = frame("wf", 50, 8, 10, 2), d = "M"+F.X(0)+" "+F.Y(p1), i, p;
+  F.axes();
+  for (i=0;i<=80;i++){ p = p1+(p0-p1)*i/80; d += "L"+F.X(a*m/p).toFixed(1)+" "+F.Y(p).toFixed(1); }
+  el(F.svg, "path", {d:d+"L"+F.X(0)+" "+F.Y(p0)+"Z", fill:"var(--muted)", opacity:0.2});
+  F.eq(a*m/p0, p0); F.eq(a*m/p1, p1);
+  F.line(inv(v(p0)), 0.5, 50, "var(--dd)", true);
+  F.line(inv(v(p1)), 0.5, 50, "var(--ss)", true);
+  F.line(mar, 0.5, 50, "var(--ink)", true);
+  F.dot(a*m/p0, p0); F.dot(a*m/p1, p1);
+  sub(F.svg, mx, P.y0+44, ["Quantity of good x"]);
+  sub(F.svg, 20, my, ["Price of good x (p","x",")"], rot(20));
+  window.homeWF = {x0:a*m/p0, x1:a*m/p1};
 })();
 })();
 </script>

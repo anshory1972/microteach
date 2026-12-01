@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CV, EV and Consumer Surplus</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eef2f7; --card:#ffffff; --ink:#152238; --text:#3c4a60; --muted:#637089; --line:#e2e8f0; --grid:#eef1f6; --axis:#b3bdcc;
+  --navy:#14304f; --dd:#2a78d6; --ss:#d9661a; --ac:#6a4fc0; --tr:#14946a; --pi:#152238; --ic:#2a78d6; --bl:#c2458a;
+  --guide0:#c6ceda; --guide1:#76839a;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:linear-gradient(100deg,#10263f 0%,#1b4470 60%,#24598f 100%);color:#fff}
+.bar{max-width:1900px;margin:0 auto;padding:7px 18px;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+h1{font-size:18px;line-height:1.25;font-weight:650;margin:0}
+.by{margin:0;font-size:13px;color:#c7d8ec}
+.dl{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:#fff;color:var(--navy);font-size:13px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.dl:hover{background:#dcebfb}
+.dl svg{display:block}
+main{max-width:1900px;margin:0 auto;padding:10px 14px 12px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:stretch}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(21,34,56,.07);display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.ctl label sub{line-height:0}
+.ctl > .base{line-height:1.2;margin:-1px 0 0}
+.controls h2{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.3;font-weight:650;margin:0 0 clamp(3px,calc((100vh - 580px)*.04),10px);color:var(--ink)}
+.controls h2::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.grp.c{--c:var(--dd)} .grp.p{--c:var(--ss)}
+.ctl{margin:0 0 clamp(3px,calc((100vh - 580px)*.055),16px)}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;line-height:1.3;white-space:nowrap;color:var(--text)}
+.ctl .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;color:var(--ink)}
+.ctl.on .val{color:var(--c)}
+.ctl .base{color:var(--muted);font-size:10.5px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ctl input{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;display:block;background:none;cursor:pointer}
+.ctl input:focus{outline:none}
+.ctl input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-moz-range-track{height:14px;border-radius:7px;background:
+  linear-gradient(#7d8aa0,#7d8aa0) calc(6px + (100% - 12px)*var(--b)) 50%/2px 12px no-repeat,
+  linear-gradient(var(--c),var(--c)) 0 50%/calc(7px + (100% - 14px)*var(--f)) 4px no-repeat,
+  linear-gradient(#dfe5ee,#dfe5ee) 0 50%/100% 4px no-repeat}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input::-moz-range-thumb{box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 3px rgba(21,34,56,.28)}
+.ctl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.ctl input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(42,120,214,.28)}
+.fixed{font-size:11px;line-height:1.3;color:var(--muted)}
+#reset{font:inherit;width:100%;margin:0;padding:6px 8px;font-size:12.5px;line-height:1.3;font-weight:600;color:#fff;background:var(--navy);border:0;border-radius:8px;cursor:pointer;transition:background .15s}
+#reset:hover{background:#24598f}
+#reset:focus-visible,.dl:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.legend{font-size:11px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+.legend svg{vertical-align:middle;margin-right:4px}
+.diagram{overflow-x:auto;min-width:0}
+.diagram svg{display:block;width:100%;height:auto;max-height:calc(100vh - 68px)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .diagram svg{min-width:900px;max-height:none}
+  .dl{margin-left:0}
+}
+@media (min-width:1500px) and (min-height:800px){
+  main{grid-template-columns:290px minmax(0,1fr)}
+  .controls{padding:14px 16px}
+  .ctl .top{font-size:14px} .ctl .val{font-size:15px} .ctl .base{font-size:12.5px}
+  .controls h2{font-size:15px} .fixed,.legend{font-size:12.5px}
+  #reset{font-size:14px;padding:9px}
+  .ctl{margin-bottom:clamp(8px,calc((100vh - 700px)*.075),22px)}
+}
+.nw{white-space:nowrap}
+svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.card{filter:drop-shadow(0 1px 2px rgba(21,34,56,.08))}
+.note{max-width:1900px;margin:0 auto;padding:4px 14px 28px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 1px 3px rgba(21,34,56,.07);color:var(--text);font-size:14.5px}
+.cards h2{font-size:16px;margin:0 0 8px;color:var(--ink);font-weight:650}
+.cards p{margin:0 0 8px}
+.cards ol,.cards ul{margin:0;padding-left:20px}
+.cards li{margin:0 0 8px}
+.cards li::marker{color:var(--dd);font-weight:600}
+.cards sub,.cards sup,.fixed sub{line-height:0}
+.muted{color:var(--muted);font-size:13px;margin:12px 4px 0}
+.grp.e{--c:#14304f} .grp.t{--c:#d9661a} .grp.u{--c:#14946a}
+.home{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.45);color:#fff;font-size:12.5px;line-height:1.3;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s}
+.home:hover{background:rgba(255,255,255,.16)}
+.home:focus-visible{outline:3px solid #8fbdf2;outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #c9d3e0;border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 0;border:0;background:#fff;color:var(--text);cursor:pointer}
+.seg button + button{border-left:1px solid #c9d3e0}
+.seg button[aria-checked="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:3px solid #8fbdf2;outline-offset:-3px}
+@media (min-width:1500px) and (min-height:800px){.seg button{font-size:14px;padding:8px 0}}
+.ctl label sup{line-height:0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="home" id="home" href="https://anshory1972.github.io/microteach/">← All tools</a>
+  <h1>Welfare Effects of a Price Change: CV, EV and Consumer Surplus</h1>
+  <p class="by">by Arief Anshory Yusuf</p>
+</div></header>
+
+<main>
+  <aside class="controls" id="controls">
+    <button id="reset" type="button">↺ Restore original parameters</button>
+    <div class="grp u"><h2>Consumer</h2><div id="grp-u"></div></div>
+    <div class="grp e"><h2>Price of good x</h2><div id="grp-e"></div></div>
+    <div class="grp e"><h2>Area in the demand graph</h2>
+      <div class="seg" role="radiogroup" aria-label="Area in the demand graph">
+        <button type="button" role="radio" data-a="CV">CV</button><button type="button" role="radio" data-a="CS">ΔCS</button><button type="button" role="radio" data-a="EV">EV</button>
+      </div></div>
+    <div class="legend">
+      <div><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#637089" stroke-width="1.6"/></svg>Budget line</div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#2a78d6"/></svg>Initial choice</div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="5" fill="#d9661a"/></svg>New choice</div>
+      <div><svg width="34" height="12"><circle cx="17" cy="6" r="4.2" fill="#fff" stroke="#152238" stroke-width="2"/></svg>Compensated choice</div>
+    </div>
+  </aside>
+
+  <div class="diagram"><svg id="fig" viewBox="-6 -4 1492 824" role="img" aria-label="Compensating variation, equivalent variation, demand curves and results"></svg></div>
+</main>
+
+<div class="note">
+<div class="cards">
+<section>
+  <h2>About this tool</h2>
+  <p>This tool shows three measures of the welfare effect of a price change: compensating variation (CV), equivalent variation (EV) and the change in consumer surplus (ΔCS). They are used in cost benefit analysis and in the valuation of non-market goods.</p>
+  <p>Move the sliders on the left to change the parameters. The graphs and the table show the effect at once. A positive value is a welfare gain. A negative value is a welfare loss.</p>
+</section>
+<section>
+  <h2>Model</h2>
+  <ul>
+    <li>Utility: u = x<sup>α</sup>y<sup>1−α</sup>. Budget: <span class="nw">m = p<sub>x</sub>x + p<sub>y</sub>y</span>.</li>
+    <li>Marshallian demand: <span class="nw">x = αm/p<sub>x</sub></span> and <span class="nw">y = (1−α)m/p<sub>y</sub></span>.</li>
+    <li>Indirect utility: v = the utility of the Marshallian demand.</li>
+    <li>Expenditure function: <span class="nw">e = (p<sub>x</sub>/α)<sup>α</sup>(p<sub>y</sub>/(1−α))<sup>1−α</sup>u</span>.</li>
+    <li>Hicksian demand: <span class="nw">x<sub>h</sub> = αe/p<sub>x</sub></span> and <span class="nw">y<sub>h</sub> = (1−α)e/p<sub>y</sub></span>.</li>
+  </ul>
+  <p style="margin-top:8px">Exercise: derive the Marshallian demand and the Hicksian demand.</p>
+</section>
+<section>
+  <h2>Welfare measures</h2>
+  <ul>
+    <li>The price of good x changes from p<sup>0</sup> to p<sup>1</sup>. Utility changes from u<sup>0</sup> to u<sup>1</sup>.</li>
+    <li><span class="nw">CV = e(p<sup>0</sup>, u<sup>0</sup>) − e(p<sup>1</sup>, u<sup>0</sup>)</span>. It is the area to the left of the Hicksian demand at u<sup>0</sup>, between the two prices.</li>
+    <li><span class="nw">EV = e(p<sup>0</sup>, u<sup>1</sup>) − e(p<sup>1</sup>, u<sup>1</sup>)</span>. It is the area to the left of the Hicksian demand at u<sup>1</sup>.</li>
+    <li>ΔCS is the area to the left of the Marshallian demand: <span class="nw">ΔCS = αm ln(p<sup>0</sup>/p<sup>1</sup>)</span>.</li>
+    <li>In this model good x is a normal good, so <span class="nw">CV &lt; ΔCS &lt; EV</span> when the price changes.</li>
+  </ul>
+</section>
+</div>
+<p class="muted">Web version of the Mathcad worksheet CV-EV-CS_2. The equations and initial values are the same as in the worksheet.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var BASE = {alpha:0.6, m:100, py:1, p0:4, p1:2};
+var DEFS = [
+  {k:"alpha", grp:"u", label:"Share of good x (α)",            min:0.05, max:0.95, step:0.01, dec:2},
+  {k:"m",     grp:"u", label:"Income (m)",                     min:10,   max:200,  step:1,    dec:0},
+  {k:"py",    grp:"u", label:"Price of good y (p<sub>y</sub>)",min:0.2,  max:3,    step:0.1,  dec:1},
+  {k:"p0",    grp:"e", label:"Initial price (p<sup>0</sup>)",  min:0.5,  max:10,   step:0.1,  dec:1},
+  {k:"p1",    grp:"e", label:"New price (p<sup>1</sup>)",      min:0.5,  max:10,   step:0.1,  dec:1}
+];
+var cur = Object.assign({}, BASE), area = "CV";
+
+function fmt(v, d){
+  if (!isFinite(v)) return "–";
+  if (Math.abs(v) < 0.5*Math.pow(10, -d)) v = 0;
+  return v.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d}).replace("-", "−");
+}
+
+// ---------- model ----------
+function model(s){
+  var m = {s:s}, a = s.alpha;
+  m.xm = function(p){ return a*s.m/p; };
+  m.ym = (1-a)*s.m/s.py;
+  m.v  = function(p){ return Math.pow(m.xm(p), a)*Math.pow(m.ym, 1-a); };
+  m.e  = function(p, u){ return Math.pow(p/a, a)*Math.pow(s.py/(1-a), 1-a)*u; };
+  m.xh = function(p, u){ return a*m.e(p, u)/p; };
+  m.yh = function(p, u){ return (1-a)*m.e(p, u)/s.py; };
+  m.yu = function(x, u){ return Math.pow(u/Math.pow(x, a), 1/(1-a)); };
+  m.u0 = m.v(s.p0); m.u1 = m.v(s.p1);
+  m.eC = m.e(s.p1, m.u0);      // expenditure for u0 at the new price
+  m.eE = m.e(s.p0, m.u1);      // expenditure for u1 at the initial price
+  m.CV = s.m - m.eC;
+  m.EV = m.eE - s.m;
+  m.CS = a*s.m*Math.log(s.p0/s.p1);
+  m.pts = {
+    A:{p:s.p0, x:m.xm(s.p0), y:m.ym, u:m.u0, e:s.m},
+    B:{p:s.p1, x:m.xm(s.p1), y:m.ym, u:m.u1, e:s.m},
+    C:{p:s.p1, x:m.xh(s.p1, m.u0), y:m.yh(s.p1, m.u0), u:m.u0, e:m.eC},
+    E:{p:s.p0, x:m.xh(s.p0, m.u1), y:m.yh(s.p0, m.u1), u:m.u1, e:m.eE}
+  };
+  return m;
+}
+window.wfModel = model; // exposed for checking against the Mathcad values
+
+// ---------- drawing helpers ----------
+var NS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById("fig");
+function el(tag, attrs, parent){
+  var e = document.createElementNS(NS, tag);
+  for (var a in attrs) e.setAttribute(a, attrs[a]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+// "_x" in a text makes the next character a subscript
+function txt(x, y, s, attrs){
+  var a = Object.assign({x:x, y:y, "font-size":14, fill:"var(--ink)"}, attrs || {});
+  var t = el("text", a, layer), size = a["font-size"], parts = s.split("_"), drop = false;
+  parts.forEach(function(p, i){
+    var rest = p;
+    if (i > 0){
+      el("tspan", {dy:4, "font-size":Math.round(size*0.75)}, t).textContent = p.charAt(0);
+      rest = p.slice(1); drop = true;
+    }
+    if (rest) { el("tspan", drop ? {dy:-4} : {}, t).textContent = rest; drop = false; }
+  });
+  return t;
+}
+function clampPx(v){ return Math.max(-3000, Math.min(5000, v)); }
+
+var CW = 482, CH = 532, CX = [0, 499, 998], TT = 548;
+function plot(i, id){ return {id:id, i:i, x0:CX[i]+76, x1:CX[i]+CW-26, y1:112, y0:CH-58}; }
+var G1 = plot(0, "g1"), G2 = plot(1, "g2"), G3 = plot(2, "g3");
+function sx(P, v){ return P.x0 + v/P.xa.max*(P.x1-P.x0); }
+function sy(P, v){ return P.y0 - v/P.ya.max*(P.y0-P.y1); }
+
+var defs = el("defs", {});
+var layerCards = el("g", {}), layer = el("g", {});
+function card(x, y, w, h){
+  el("rect", {x:x, y:y, width:w, height:h, rx:12, fill:"var(--card)", stroke:"var(--line)", "class":"card"}, layerCards);
+}
+card(CX[0], 0, CW, CH); card(CX[1], 0, CW, CH); card(CX[2], 0, CW, CH);
+card(0, TT, 981, 268); card(998, TT, 482, 268);
+
+// axis that ends at a multiple of a round step, with at most five steps
+function axis(v){
+  var e = Math.pow(10, Math.floor(Math.log10(v))-1), list = [1, 2, 2.5, 5, 10, 20, 25, 50, 100];
+  for (var i=0;i<list.length;i++){
+    var st = list[i]*e, n = Math.ceil(v/st - 1e-9);
+    if (n <= 5) return {max:n*st, step:st, n:n, dec:Math.max(0, st >= 1 && st % 1 === 0 ? 0 : Math.ceil(-Math.log10(st)) + (list[i] === 2.5 || list[i] === 25 ? 1 : 0))};
+  }
+}
+function cardTitle(cx, y, s){ txt(cx, y, s, {"text-anchor":"middle", "font-size":17, "font-weight":650}); }
+function keys(cx, y, list){
+  var items = list.map(function(it){
+    var t = txt(0, y+4.5, it.t, {"font-size":14, fill:"var(--text)"});
+    return {t:t, k:it, w:t.getComputedTextLength()};
+  });
+  var x = cx - (items.reduce(function(a, it){ return a + 28 + it.w; }, 0) + 20*(items.length-1))/2;
+  items.forEach(function(it){
+    var k = it.k;
+    if (k.bar) el("path", {d:"M"+(x+4)+" "+(y-6)+"h10M"+(x+9)+" "+(y-6)+"v12M"+(x+4)+" "+(y+6)+"h10", stroke:k.c, "stroke-width":3, fill:"none"}, layer);
+    else if (k.fill) el("rect", {x:x, y:y-6, width:20, height:12, rx:3, fill:k.c, opacity:0.28}, layer);
+    else el("line", {x1:x+1.5, y1:y, x2:x+20, y2:y, stroke:k.c, "stroke-width":k.dash ? 2 : 3, "stroke-dasharray":k.dash ? "6 4" : "none", "stroke-linecap":k.dash ? "butt" : "round"}, layer);
+    it.t.setAttribute("x", x+28);
+    x += 28 + it.w + 20;
+  });
+}
+function axes(P, xlab, ylab){
+  var i, v;
+  for (i=0; i<=P.xa.n; i++){
+    v = i*P.xa.step;
+    if (i) el("line", {x1:sx(P,v), y1:P.y0, x2:sx(P,v), y2:P.y1, stroke:"var(--grid)"}, layer);
+    txt(sx(P,v), P.y0+23, fmt(v, P.xa.dec), {"text-anchor":"middle", "font-size":13, fill:"var(--muted)"});
+  }
+  for (i=0; i<=P.ya.n; i++){
+    v = i*P.ya.step;
+    if (i) el("line", {x1:P.x0, y1:sy(P,v), x2:P.x1, y2:sy(P,v), stroke:"var(--grid)"}, layer);
+    txt(P.x0-13, sy(P,v)+4.5, fmt(v, P.ya.dec), {"text-anchor":"end", "font-size":13, fill:"var(--muted)"});
+  }
+  el("path", {d:"M"+P.x0+" "+P.y1+"V"+P.y0+"H"+P.x1, fill:"none", stroke:"var(--axis)", "stroke-width":1.4}, layer);
+  txt((P.x0+P.x1)/2, P.y0+46, xlab, {"text-anchor":"middle", fill:"var(--text)"});
+  var x = P.x0-57, y = (P.y0+P.y1)/2;
+  txt(x, y, ylab, {"text-anchor":"middle", fill:"var(--text)", transform:"rotate(-90 "+x+" "+y+")"});
+  el("rect", {x:P.x0, y:P.y1, width:P.x1-P.x0, height:P.y0-P.y1}, el("clipPath", {id:"c-"+P.id}, defs));
+}
+function path(P, pts, color, kind){
+  var d = "";
+  pts.forEach(function(p){
+    if (!isFinite(p[0]) || !isFinite(p[1])) return;
+    d += (d ? "L" : "M") + clampPx(sx(P,p[0])).toFixed(1) + " " + clampPx(sy(P,p[1])).toFixed(1);
+  });
+  var a = {d:d, fill:"none", stroke:color, "stroke-linejoin":"round", "clip-path":"url(#c-"+P.id+")"};
+  a["stroke-width"] = kind === "thin" ? 1.6 : kind === "dash" ? 2 : 2.8;
+  if (kind === "dash") a["stroke-dasharray"] = "7 5";
+  el("path", a, layer);
+}
+function sample(a, b, n, f){
+  var out = [];
+  for (var i=0;i<=n;i++){ var t = a + (b-a)*Math.pow(i/n, 2); out.push(f(t)); }
+  return out;
+}
+function dot(P, x, y, color){
+  if (x > P.xa.max*1.001 || y > P.ya.max*1.001) return;
+  el("circle", color ? {cx:sx(P,x), cy:sy(P,y), r:6.5, fill:color, stroke:"#fff", "stroke-width":2}
+                     : {cx:sx(P,x), cy:sy(P,y), r:4.8, fill:"#fff", stroke:"var(--ink)", "stroke-width":2}, layer);
+}
+function budget(P, e, p, py, color, kind){ path(P, [[0, e/py], [e/p, 0]], color, kind); }
+function bar(P, a, b, color){
+  if (Math.abs(sy(P,a)-sy(P,b)) < 1) return;
+  el("path", {d:"M"+(P.x0-7)+" "+sy(P,a)+"h14M"+P.x0+" "+sy(P,a)+"V"+sy(P,b)+"M"+(P.x0-7)+" "+sy(P,b)+"h14", fill:"none", stroke:color, "stroke-width":4}, layer);
+}
+
+function money(v){ return fmt(v, 2); }
+function drawIC(P, m, kind){
+  var s = m.s, pt = m.pts, cx = CX[P.i] + CW/2, isC = kind === "CV";
+  P.xa = axis(1.7*Math.max(pt.A.x, pt.B.x, pt.C.x, pt.E.x));
+  P.ya = axis(1.04*Math.max(s.m, m.eC, m.eE)/s.py);
+  cardTitle(cx, 29, (isC ? "Compensating variation: CV = " : "Equivalent variation: EV = ") + money(m[kind]));
+  keys(cx, 54, [{c:"var(--dd)", t:"indifference curve, u⁰"}, {c:"var(--ss)", t:"indifference curve, u¹"}]);
+  keys(cx, 80, isC ? [{c:"var(--ink)", dash:true, t:"new prices, utility u⁰"}, {c:"var(--dd)", bar:true, t:"CV / p_y"}]
+                   : [{c:"var(--ink)", dash:true, t:"initial prices, utility u¹"}, {c:"var(--ss)", bar:true, t:"EV / p_y"}]);
+  axes(P, "Good x", "Good y");
+  budget(P, s.m, s.p0, s.py, "var(--dd)", "thin");
+  budget(P, s.m, s.p1, s.py, "var(--ss)", "thin");
+  if (isC) budget(P, m.eC, s.p1, s.py, "var(--ink)", "dash");
+  else     budget(P, m.eE, s.p0, s.py, "var(--ink)", "dash");
+  [["u0","var(--dd)"],["u1","var(--ss)"]].forEach(function(c){
+    path(P, sample(P.xa.max*1e-5, P.xa.max, 600, function(x){ return [x, m.yu(x, m[c[0]])]; }), c[1]);
+  });
+  if (isC) bar(P, s.m/s.py, m.eC/s.py, "var(--dd)"); else bar(P, s.m/s.py, m.eE/s.py, "var(--ss)");
+  var q = isC ? pt.C : pt.E;
+  dot(P, pt.A.x, pt.A.y, "var(--dd)");
+  dot(P, pt.B.x, pt.B.y, "var(--ss)");
+  dot(P, q.x, q.y);
+}
+
+var AREA = {CV:{c:"var(--dd)", t:"area = CV", f:function(m){ return function(p){ return m.xh(p, m.u0); }; }},
+            CS:{c:"var(--muted)", t:"area = ΔCS", f:function(m){ return m.xm; }},
+            EV:{c:"var(--ss)", t:"area = EV", f:function(m){ return function(p){ return m.xh(p, m.u1); }; }}};
+function drawDemand(m){
+  var P = G3, s = m.s, pt = m.pts, cx = CX[2] + CW/2, A = AREA[area], f = A.f(m), i;
+  P.xa = axis(1.3*Math.max(pt.A.x, pt.B.x, pt.C.x, pt.E.x));
+  P.ya = axis(1.6*Math.max(s.p0, s.p1));
+  cardTitle(cx, 29, "Demand for good x: " + (area === "CS" ? "ΔCS" : area) + " = " + money(m[area]));
+  keys(cx, 54, [{c:"var(--ink)", t:"Marshallian demand"}, {c:A.c, fill:true, t:A.t}]);
+  keys(cx, 80, [{c:"var(--dd)", t:"Hicksian demand, u⁰"}, {c:"var(--ss)", t:"Hicksian demand, u¹"}]);
+  axes(P, "Quantity of good x", "Price of good x (p_x)");
+  var lo = Math.min(s.p0, s.p1), hi = Math.max(s.p0, s.p1), d = "M"+P.x0+" "+sy(P,lo);
+  for (i=0;i<=80;i++){ var p = lo + (hi-lo)*i/80; d += "L" + sx(P, f(p)).toFixed(1) + " " + sy(P,p).toFixed(1); }
+  el("path", {d:d + "L"+P.x0+" "+sy(P,hi)+"Z", fill:A.c, opacity:0.22, id:"area"}, layer);
+  [[pt.A, pt.E], [pt.B, pt.C]].forEach(function(r){
+    el("line", {x1:P.x0, y1:sy(P,r[0].p), x2:sx(P, Math.max(r[0].x, r[1].x)), y2:sy(P,r[0].p), stroke:"var(--guide1)", "stroke-width":1.3, "stroke-dasharray":"2 4"}, layer);
+    el("line", {x1:sx(P,r[0].x), y1:sy(P,r[0].p), x2:sx(P,r[0].x), y2:P.y0, stroke:"var(--guide1)", "stroke-width":1.3, "stroke-dasharray":"2 4"}, layer);
+  });
+  var pa = P.ya.max*0.0005, pb = P.ya.max;
+  function dem(g, c){ path(P, sample(pa, pb, 900, function(p){ return [g(p), p]; }), c); }
+  dem(function(p){ return m.xh(p, m.u0); }, "var(--dd)");
+  dem(function(p){ return m.xh(p, m.u1); }, "var(--ss)");
+  dem(m.xm, "var(--ink)");
+  dot(P, pt.C.x, pt.C.p); dot(P, pt.E.x, pt.E.p);
+  dot(P, pt.A.x, pt.A.p, "var(--dd)"); dot(P, pt.B.x, pt.B.p, "var(--ss)");
+}
+
+function drawTable(m){
+  var T = TT, x0 = 26, x1 = 955, pt = m.pts;
+  cardTitle(490, T+29, "Choices of the consumer");
+  var rows = [["Initial: price p⁰, utility u⁰", pt.A, "var(--dd)"], ["New: price p¹, utility u¹", pt.B, "var(--ss)"],
+              ["Compensated for CV: price p¹, utility u⁰", pt.C], ["Compensated for EV: price p⁰, utility u¹", pt.E]];
+  var cols = [["p_x","p"],["x","x"],["y","y"],["Utility","u"],["Expenditure","e"]], cx = [430, 535, 640, 755, 885];
+  cols.forEach(function(c, i){ txt(cx[i], T+64, c[0], {"text-anchor":"middle", "font-size":15, "font-weight":650}); });
+  el("line", {x1:x0, y1:T+76, x2:x1, y2:T+76, stroke:"var(--axis)", "stroke-width":1.2}, layer);
+  rows.forEach(function(r, j){
+    var y = T + 105 + j*43;
+    if (j) el("line", {x1:x0, y1:y-26, x2:x1, y2:y-26, stroke:"var(--line)"}, layer);
+    el("circle", r[2] ? {cx:x0+14, cy:y-5, r:6, fill:r[2]} : {cx:x0+14, cy:y-5, r:4.8, fill:"#fff", stroke:"var(--ink)", "stroke-width":2}, layer);
+    txt(x0+32, y, r[0], {"font-size":15, fill:"var(--text)"});
+    cols.forEach(function(c, i){ txt(cx[i], y, fmt(r[1][c[1]], 2), {"font-size":15, "text-anchor":"middle", "font-weight": i === 4 ? 650 : 400}); });
+  });
+}
+function drawMeasures(m){
+  var T = TT, L = 998, cx = L + 241;
+  cardTitle(cx, T+29, "Welfare measures");
+  txt(L+456, T+64, "% of income", {"text-anchor":"end", "font-size":14, fill:"var(--text)"});
+  txt(L+356, T+64, "Value", {"text-anchor":"end", "font-size":14, fill:"var(--text)"});
+  el("line", {x1:L+26, y1:T+76, x2:L+456, y2:T+76, stroke:"var(--axis)", "stroke-width":1.2}, layer);
+  var list = [["CV","CV","var(--dd)"],["ΔCS","CS","var(--muted)"],["EV","EV","var(--ss)"]];
+  var top = Math.max.apply(null, list.map(function(r){ return Math.abs(m[r[1]]); })) || 1;
+  var bx = L+86, bw = 178;
+  list.forEach(function(r, j){
+    var y = T + 97 + j*51, v = m[r[1]], w = Math.abs(v)/top*bw, on = area === r[1];
+    if (on) el("rect", {x:L+18, y:y-13, width:446, height:44, rx:8, fill:"#eaf2fc"}, layer);
+    txt(L+30, y+15.5, r[0], {"font-size":16, "font-weight":650});
+    if (w > 0.5) el("rect", {x:bx, y:y-1, width:w, height:22, rx:Math.min(4, w/2), fill:r[2]}, layer);
+    txt(L+356, y+15.5, fmt(v, 2), {"text-anchor":"end", "font-size":16, "font-weight":700});
+    txt(L+456, y+15.5, fmt(100*v/m.s.m, 2), {"text-anchor":"end", "font-size":15, fill:"var(--text)"});
+  });
+  txt(cx, T+257, m.CS > 1e-9 ? "Welfare gain. Bars show absolute values." : m.CS < -1e-9 ? "Welfare loss. Bars show absolute values." : "The price does not change.",
+    {"text-anchor":"middle", "font-size":13, fill:"var(--muted)"});
+}
+
+function clear(g){ while (g.firstChild) g.removeChild(g.firstChild); }
+function render(){
+  clear(layer); clear(defs);
+  var m = model(cur);
+  drawIC(G1, m, "CV"); drawIC(G2, m, "EV"); drawDemand(m); drawTable(m); drawMeasures(m);
+}
+
+// ---------- controls ----------
+var inputs = {}, segs = [].slice.call(document.querySelectorAll(".seg button"));
+function show(d){
+  var inp = inputs[d.k];
+  document.getElementById("v-"+d.k).textContent = fmt(cur[d.k], d.dec);
+  inp.style.setProperty("--f", (cur[d.k]-d.min)/(d.max-d.min));
+  inp.style.setProperty("--b", (BASE[d.k]-d.min)/(d.max-d.min));
+  inp.parentNode.classList.toggle("on", Math.abs(cur[d.k]-BASE[d.k]) > 1e-9);
+}
+function pick(a){
+  area = a;
+  segs.forEach(function(b){
+    var on = b.getAttribute("data-a") === a;
+    b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+  });
+  render();
+}
+DEFS.forEach(function(d){
+  var box = document.createElement("div"); box.className = "ctl";
+  var id = "in-" + d.k;
+  box.innerHTML = '<div class="top"><label for="'+id+'">'+d.label+'</label><span class="val" id="v-'+d.k+'"></span></div>' +
+    '<input type="range" id="'+id+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+BASE[d.k]+'">' +
+    '<div class="base">original '+fmt(BASE[d.k], d.dec)+'</div>';
+  document.getElementById("grp-" + d.grp).appendChild(box);
+  inputs[d.k] = box.querySelector("input");
+  inputs[d.k].addEventListener("input", function(){ cur[d.k] = parseFloat(inputs[d.k].value); show(d); render(); });
+  show(d);
+});
+segs.forEach(function(b, i){
+  b.addEventListener("click", function(){ pick(b.getAttribute("data-a")); });
+  b.addEventListener("keydown", function(ev){
+    var s = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+    if (!s) return;
+    ev.preventDefault();
+    var n = segs[(i+s+segs.length)%segs.length]; pick(n.getAttribute("data-a")); n.focus();
+  });
+});
+document.getElementById("reset").addEventListener("click", function(){
+  DEFS.forEach(function(d){ inputs[d.k].value = BASE[d.k]; cur[d.k] = BASE[d.k]; show(d); });
+  pick("CV");
+});
+pick("CV");
+})();
+</script>
+</body>
+</html>
